@@ -1,0 +1,6 @@
+{{#if ratings.count}}
+  <span class="rating-overall" aria-label="Overall rating {{ratings.overall}} out of 5">&#9733; {{ratings.overall}}</span>
+  <span class="muted small">({{ratings.count}} {{#if (eq ratings.count 1)}}rating{{else}}ratings{{/if}})</span>
+{{else}}
+  <span class="muted small">No ratings yet</span>
+{{/if}}

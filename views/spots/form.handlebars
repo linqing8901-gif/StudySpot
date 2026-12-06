@@ -1,0 +1,86 @@
+<h1>{{title}}</h1>
+{{#if error}}<p class="alert alert-error" role="alert">{{error}}</p>{{/if}}
+
+<form id="spot-form" class="form" action="{{#if editing}}/spots/{{spotId}}/edit{{else}}/spots/new{{/if}}" method="POST" novalidate data-exclude-id="{{spotId}}">
+  <label for="name">Space name</label>
+  <input id="name" name="name" type="text" required minlength="2" maxlength="100" value="{{form.name}}" placeholder="e.g. Williams Library Third Floor">
+
+  <div class="form-row two">
+    <div>
+      <label for="building">Building</label>
+      <input id="building" name="building" type="text" required minlength="2" maxlength="100" value="{{form.building}}" placeholder="e.g. Samuel C. Williams Library">
+    </div>
+    <div>
+      <label for="roomOrArea">Room or area</label>
+      <input id="roomOrArea" name="roomOrArea" type="text" required maxlength="100" value="{{form.roomOrArea}}" placeholder="e.g. Third floor">
+    </div>
+  </div>
+
+  <div id="duplicate-warning" class="alert alert-warn {{#unless duplicate}}hidden{{/unless}}" role="alert" aria-live="polite">
+    {{#if duplicate}}A listing already exists for this building and area: <a href="/spots/{{duplicate._id}}">{{duplicate.name}}</a>.{{/if}}
+  </div>
+  <label class="check {{#unless duplicate}}hidden{{/unless}}" id="confirm-wrapper">
+    <input type="checkbox" name="confirmNotDuplicate" id="confirmNotDuplicate"> I checked the existing listing and my space is different
+  </label>
+
+  <label for="description">Description <span class="muted small">(10-1000 characters)</span></label>
+  <textarea id="description" name="description" rows="4" required minlength="10" maxlength="1000">{{form.description}}</textarea>
+
+  <fieldset>
+    <legend>Study type (choose at least one)</legend>
+    {{#each studyTypeOptions}}
+      <label class="check"><input type="checkbox" name="studyTypes" value="{{this}}" {{checked (includes ../form.studyTypes this)}}> {{capitalize this}}</label>
+    {{/each}}
+  </fieldset>
+
+  <div class="form-row two">
+    <div>
+      <label for="noiseLevel">Expected noise level</label>
+      <select id="noiseLevel" name="noiseLevel" required>
+        <option value="">Select...</option>
+        {{#each noiseOptions}}<option value="{{this}}" {{selected this ../form.noiseLevel}}>{{capitalize this}}</option>{{/each}}
+      </select>
+    </div>
+    <div>
+      <label for="outletAvailability">Outlet availability</label>
+      <select id="outletAvailability" name="outletAvailability">
+        {{#each outletOptions}}<option value="{{this}}" {{selected this ../form.outletAvailability}}>{{capitalize this}}</option>{{/each}}
+      </select>
+    </div>
+  </div>
+
+  <fieldset>
+    <legend>Facilities <span class="muted small">(leave as Unknown if you are not sure)</span></legend>
+    <div class="form-row three">
+      <div>
+        <label for="wifi">Wi-Fi</label>
+        <select id="wifi" name="wifi">
+          <option value="" {{#if (eq form.wifi null)}}selected{{/if}}>Unknown</option>
+          <option value="true" {{#if (eq form.wifi true)}}selected{{/if}}>Yes</option>
+          <option value="false" {{#if (eq form.wifi false)}}selected{{/if}}>No</option>
+        </select>
+      </div>
+      <div>
+        <label for="wheelchairAccessible">Wheelchair accessible</label>
+        <select id="wheelchairAccessible" name="wheelchairAccessible">
+          <option value="" {{#if (eq form.wheelchairAccessible null)}}selected{{/if}}>Unknown</option>
+          <option value="true" {{#if (eq form.wheelchairAccessible true)}}selected{{/if}}>Yes</option>
+          <option value="false" {{#if (eq form.wheelchairAccessible false)}}selected{{/if}}>No</option>
+        </select>
+      </div>
+      <div>
+        <label for="whiteboard">Whiteboard</label>
+        <select id="whiteboard" name="whiteboard">
+          <option value="" {{#if (eq form.whiteboard null)}}selected{{/if}}>Unknown</option>
+          <option value="true" {{#if (eq form.whiteboard true)}}selected{{/if}}>Yes</option>
+          <option value="false" {{#if (eq form.whiteboard false)}}selected{{/if}}>No</option>
+        </select>
+      </div>
+    </div>
+  </fieldset>
+
+  <p class="form-error" id="spot-form-error" role="alert" aria-live="polite"></p>
+  <button type="submit" class="btn">{{#if editing}}Save changes{{else}}Submit study space{{/if}}</button>
+  {{#if editing}}<a class="btn btn-secondary" href="/spots/{{spotId}}">Cancel</a>{{/if}}
+</form>
+<script src="/public/js/spotForm.js"></script>

@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{#if title}}{{title}} | {{/if}}StudySpot</title>
+  <link rel="stylesheet" href="/public/css/styles.css">
+  <script src="/public/js/jquery.min.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+  <header class="site-header">
+    <nav class="nav" aria-label="Main navigation">
+      <a class="brand" href="/">Study<span>Spot</span></a>
+      <ul class="nav-links">
+        <li><a href="/spots">Study Spaces</a></li>
+        <li><a href="/compare">Compare</a></li>
+        {{#if user}}
+          <li><a href="/spots/new">Submit a Space</a></li>
+          <li><a href="/account/favorites">Favorites</a></li>
+          <li><a href="/account">My Account</a></li>
+          {{#if isAdmin}}<li><a href="/admin/reports">Moderation</a></li>{{/if}}
+          <li><a href="/logout">Log out ({{user.username}})</a></li>
+        {{else}}
+          <li><a href="/login">Log in</a></li>
+          <li><a href="/register" class="btn btn-small">Sign up</a></li>
+        {{/if}}
+      </ul>
+    </nav>
+  </header>
+
+  <main id="main" class="container">
+    {{{body}}}
+  </main>
+
+  <footer class="site-footer">
+    <p>StudySpot &middot; CS 546 Final Project &middot; Stevens Institute of Technology</p>
+    <p class="muted">Crowd levels and notices are community-reported and are not live occupancy data.</p>
+  </footer>
+
+  <script src="/public/js/main.js"></script>
+</body>
+</html>

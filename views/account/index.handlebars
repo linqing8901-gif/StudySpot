@@ -1,0 +1,42 @@
+<h1>My account</h1>
+<section class="card">
+  <h2>{{account.firstName}} {{account.lastName}}</h2>
+  <p class="muted">@{{account.username}} &middot; {{account.email}} &middot; Member since {{formatDate account.createdAt}}{{#if (eq account.role "admin")}} &middot; <strong>Administrator</strong>{{/if}}</p>
+  <p><a href="/account/favorites">{{favoriteCount}} saved space{{#if (ne favoriteCount 1)}}s{{/if}}</a> &middot; <a href="/spots/new">Submit a study space</a></p>
+</section>
+
+<section aria-labelledby="my-spots">
+  <h2 id="my-spots">Spaces I submitted</h2>
+  {{#if hasSpots}}
+    <ul class="plain-list">
+      {{#each mySpots}}<li><a href="/spots/{{_id}}">{{name}}</a> <span class="muted small">{{building}} &middot; {{roomOrArea}} &middot; added {{formatDate createdAt}}</span> &middot; <a href="/spots/{{_id}}/edit" class="small">Edit</a></li>{{/each}}
+    </ul>
+  {{else}}<p class="muted">You have not submitted any study spaces yet.</p>{{/if}}
+</section>
+
+<section aria-labelledby="my-reviews">
+  <h2 id="my-reviews">My reviews</h2>
+  {{#if hasReviews}}
+    <ul class="plain-list">
+      {{#each myReviews}}<li><a href="/spots/{{spotId}}#reviews">{{spotName}}</a> &mdash; overall {{ratings.overall}}/5 <span class="muted small">{{formatDate createdAt}}</span> &middot; <a href="/reviews/{{_id}}/edit" class="small">Edit</a></li>{{/each}}
+    </ul>
+  {{else}}<p class="muted">You have not written any reviews yet.</p>{{/if}}
+</section>
+
+<section aria-labelledby="my-comments">
+  <h2 id="my-comments">My comments</h2>
+  {{#if hasComments}}
+    <ul class="plain-list">
+      {{#each myComments}}<li><a href="/spots/{{spotId}}#comments">{{spotName}}</a>: "{{text}}" <span class="muted small">{{formatDate createdAt}}</span></li>{{/each}}
+    </ul>
+  {{else}}<p class="muted">You have not posted any comments yet.</p>{{/if}}
+</section>
+
+<section aria-labelledby="my-checkins">
+  <h2 id="my-checkins">My crowd reports</h2>
+  {{#if hasCheckIns}}
+    <ul class="plain-list">
+      {{#each myCheckIns}}<li><a href="/spots/{{spotId}}">{{spotName}}</a> <span class="badge badge-{{crowdLevel}} {{#if expired}}badge-expired{{/if}}">{{crowdLevelLabel}}</span> <span class="muted small">{{formatDateTime createdAt}}{{#if expired}} (expired){{/if}}</span></li>{{/each}}
+    </ul>
+  {{else}}<p class="muted">You have not submitted any crowd reports yet.</p>{{/if}}
+</section>

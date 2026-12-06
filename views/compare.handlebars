@@ -1,0 +1,47 @@
+<h1>Compare study spaces</h1>
+{{#if error}}<p class="alert alert-error" role="alert">{{error}}</p>{{/if}}
+<form class="form compare-form" action="/compare" method="GET">
+  <div class="form-row two">
+    <div>
+      <label for="a">First space</label>
+      <select id="a" name="a" required>
+        <option value="">Select...</option>
+        {{#each options}}<option value="{{_id}}" {{selected _id ../a}}>{{name}} ({{building}})</option>{{/each}}
+      </select>
+    </div>
+    <div>
+      <label for="b">Second space</label>
+      <select id="b" name="b" required>
+        <option value="">Select...</option>
+        {{#each options}}<option value="{{_id}}" {{selected _id ../b}}>{{name}} ({{building}})</option>{{/each}}
+      </select>
+    </div>
+  </div>
+  <button type="submit" class="btn">Compare</button>
+</form>
+
+{{#if comparing}}
+<div class="table-wrap">
+  <table class="compare-table">
+    <caption>Side-by-side comparison</caption>
+    <thead><tr><th scope="col">Criteria</th><th scope="col"><a href="/spots/{{left._id}}">{{left.name}}</a></th><th scope="col"><a href="/spots/{{right._id}}">{{right.name}}</a></th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Building</th><td>{{left.building}}</td><td>{{right.building}}</td></tr>
+      <tr><th scope="row">Room or area</th><td>{{left.roomOrArea}}</td><td>{{right.roomOrArea}}</td></tr>
+      <tr><th scope="row">Study type</th><td>{{left.studyTypeLabels}}</td><td>{{right.studyTypeLabels}}</td></tr>
+      <tr><th scope="row">Expected noise</th><td>{{left.noiseLevelLabel}}</td><td>{{right.noiseLevelLabel}}</td></tr>
+      <tr><th scope="row">Outlets</th><td>{{left.outletLabel}}</td><td>{{right.outletLabel}}</td></tr>
+      <tr><th scope="row">Wi-Fi</th><td>{{yesNo left.amenities.wifi}}</td><td>{{yesNo right.amenities.wifi}}</td></tr>
+      <tr><th scope="row">Wheelchair accessible</th><td>{{yesNo left.amenities.wheelchairAccessible}}</td><td>{{yesNo right.amenities.wheelchairAccessible}}</td></tr>
+      <tr><th scope="row">Whiteboard</th><td>{{yesNo left.amenities.whiteboard}}</td><td>{{yesNo right.amenities.whiteboard}}</td></tr>
+      <tr><th scope="row">Overall rating</th><td>{{ratingOrNone left.ratings.overall}}</td><td>{{ratingOrNone right.ratings.overall}}</td></tr>
+      <tr><th scope="row">Quietness rating</th><td>{{ratingOrNone left.ratings.quietness}}</td><td>{{ratingOrNone right.ratings.quietness}}</td></tr>
+      <tr><th scope="row">Seating rating</th><td>{{ratingOrNone left.ratings.seating}}</td><td>{{ratingOrNone right.ratings.seating}}</td></tr>
+      <tr><th scope="row">Outlet rating</th><td>{{ratingOrNone left.ratings.outlets}}</td><td>{{ratingOrNone right.ratings.outlets}}</td></tr>
+      <tr><th scope="row">Number of reviews</th><td>{{left.ratings.count}}</td><td>{{right.ratings.count}}</td></tr>
+      <tr><th scope="row">Crowd level now</th><td>{{> crowdBadge status=left.crowdStatus}}</td><td>{{> crowdBadge status=right.crowdStatus}}</td></tr>
+      <tr><th scope="row">Active notices</th><td>{{left.activeNoticeCount}}</td><td>{{right.activeNoticeCount}}</td></tr>
+    </tbody>
+  </table>
+</div>
+{{/if}}

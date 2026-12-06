@@ -1,0 +1,30 @@
+<section class="hero">
+  <h1>Find the right place to study on campus</h1>
+  <p>StudySpot is a student-built directory of Stevens study spaces: compare noise, seating, outlets and accessibility, read reviews, and check community crowd reports before you walk across campus.</p>
+  <form class="hero-search" action="/spots" method="GET" role="search">
+    <label for="home-q" class="visually-hidden">Search by space or building</label>
+    <input id="home-q" type="text" name="q" placeholder="Search by space or building (e.g. Williams Library)">
+    <button type="submit" class="btn">Search</button>
+  </form>
+  <p class="muted">or <a href="/spots">browse all study spaces</a></p>
+</section>
+
+<section aria-labelledby="recent-heading">
+  <h2 id="recent-heading">Recently active spaces</h2>
+  {{#if hasRecent}}
+    <div class="grid">
+      {{#each recent}}{{> spotCard this}}{{/each}}
+    </div>
+  {{else}}
+    <p>No study spaces have been added yet. {{#if user}}<a href="/spots/new">Be the first to submit one.</a>{{else}}<a href="/register">Create an account</a> to submit one.{{/if}}</p>
+  {{/if}}
+</section>
+
+<section class="how-it-works" aria-labelledby="how-heading">
+  <h2 id="how-heading">How StudySpot works</h2>
+  <div class="grid three">
+    <div class="card"><h3>Search &amp; filter</h3><p>Find spaces by building, study type, noise level, outlets and accessibility.</p></div>
+    <div class="card"><h3>Review &amp; rate</h3><p>Rate quietness, seating, outlets and overall quality. Ask questions in the comments.</p></div>
+    <div class="card"><h3>Report the crowd</h3><p>Check in with the current crowd level. Reports expire after two hours and feed weekly trends.</p></div>
+  </div>
+</section>

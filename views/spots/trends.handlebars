@@ -1,0 +1,42 @@
+<h1>Crowd trends: {{spot.name}}</h1>
+<p class="muted">{{spot.building}} &middot; {{spot.roomOrArea}} &middot; <a href="/spots/{{spot._id}}">Back to the space</a></p>
+<p>Based on <strong>{{trends.totalReports}}</strong> community crowd report{{#if (ne trends.totalReports 1)}}s{{/if}} from the past {{trends.days}} days, grouped by weekday and hour (Eastern time). These are community-reported patterns, not measured occupancy or a forecast.</p>
+
+{{#if trends.busiest}}
+  <div class="grid two">
+    <div class="card"><h2>Commonly busiest</h2><p><strong>{{trends.busiest.weekday}}</strong> around <strong>{{trends.busiest.hourLabel}}</strong> (average score {{trends.busiest.mean}} of 3)</p></div>
+    <div class="card"><h2>Commonly quietest</h2><p><strong>{{trends.quietest.weekday}}</strong> around <strong>{{trends.quietest.hourLabel}}</strong> (average score {{trends.quietest.mean}} of 3)</p></div>
+  </div>
+{{else}}
+  <p class="alert alert-info">Not enough reports yet to show busiest and quietest periods. A time slot needs at least three reports.</p>
+{{/if}}
+
+<div class="table-wrap">
+  <table class="trend-table">
+    <caption>Reported crowd level by weekday and hour (Low = 1, Moderate = 2, Busy = 3)</caption>
+    <thead>
+      <tr>
+        <th scope="col">Day</th>
+        {{#each trends.hours}}<th scope="col">{{hourLabel}}</th>{{/each}}
+      </tr>
+    </thead>
+    <tbody>
+      {{#each trends.rows}}
+        <tr>
+          <th scope="row">{{weekday}}</th>
+          {{#each cells}}
+            <td class="trend-{{level}}" title="{{label}}: {{count}} report(s) - {{low}} low, {{moderate}} moderate, {{busy}} busy">
+              {{#if (eq level "none")}}<span class="visually-hidden">No reports</span>&ndash;
+              {{else if (eq level "few")}}<span class="small muted">{{count}}</span>
+              {{else}}<span class="small">{{mean}}</span>{{/if}}
+            </td>
+          {{/each}}
+        </tr>
+      {{/each}}
+    </tbody>
+  </table>
+</div>
+<p class="legend small">
+  <span class="badge badge-low">Low</span> <span class="badge badge-moderate">Moderate</span> <span class="badge badge-busy">Busy</span>
+  <span class="muted">A plain number means fewer than three reports (insufficient); &ndash; means no reports.</span>
+</p>

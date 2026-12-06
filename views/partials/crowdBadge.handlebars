@@ -1,0 +1,6 @@
+{{#if status}}
+  <span class="badge badge-{{status.crowdLevel}}" data-spot-status>{{status.crowdLevelLabel}}</span>
+  <span class="muted small">reported {{formatDateTime status.createdAt}}</span>
+{{else}}
+  <span class="badge badge-none" data-spot-status>No recent reports</span>
+{{/if}}

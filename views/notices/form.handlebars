@@ -1,0 +1,15 @@
+<h1>Post a temporary notice</h1>
+<p class="muted">For <a href="/spots/{{spot._id}}">{{spot.name}}</a>. Use this for short-term conditions such as maintenance, a closure, or unusual noise. Notices expire automatically.</p>
+{{#if error}}<p class="alert alert-error" role="alert">{{error}}</p>{{/if}}
+<form class="form" action="/spots/{{spot._id}}/notices/new" method="POST">
+  <label for="type">Type</label>
+  <select id="type" name="type" required>
+    {{#each noticeTypes}}<option value="{{this}}" {{selected this ../form.type}}>{{capitalize this}}</option>{{/each}}
+  </select>
+  <label for="text">What is going on? <span class="muted small">(up to 300 characters)</span></label>
+  <textarea id="text" name="text" rows="3" required maxlength="300">{{form.text}}</textarea>
+  <label for="endsAt">Notice ends at <span class="muted small">(up to 14 days from now)</span></label>
+  <input id="endsAt" name="endsAt" type="datetime-local" required value="{{form.endsAt}}">
+  <button type="submit" class="btn">Post notice</button>
+  <a class="btn btn-secondary" href="/spots/{{spot._id}}">Cancel</a>
+</form>

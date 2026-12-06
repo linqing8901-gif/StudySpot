@@ -1,0 +1,19 @@
+<article class="card spot-card">
+  <h3><a href="/spots/{{_id}}">{{name}}</a></h3>
+  <p class="muted">{{building}} &middot; {{roomOrArea}}</p>
+  <p>{{description}}</p>
+  <ul class="tags" aria-label="Details">
+    <li class="tag">{{studyTypeLabels}}</li>
+    <li class="tag">{{noiseLevelLabel}} noise</li>
+    <li class="tag">Outlets: {{outletLabel}}</li>
+    {{#if (eq amenities.wifi true)}}<li class="tag">Wi-Fi</li>{{/if}}
+    {{#if (eq amenities.wheelchairAccessible true)}}<li class="tag">Accessible</li>{{/if}}
+    {{#if (eq amenities.whiteboard true)}}<li class="tag">Whiteboard</li>{{/if}}
+    {{#if activeNoticeCount}}<li class="tag tag-warn">{{activeNoticeCount}} active notice{{#if (gt activeNoticeCount 1)}}s{{/if}}</li>{{/if}}
+  </ul>
+  <p class="card-meta">
+    {{> ratingSummary ratings=ratings}}
+    &nbsp;&middot;&nbsp;
+    {{> crowdBadge status=crowdStatus}}
+  </p>
+</article>

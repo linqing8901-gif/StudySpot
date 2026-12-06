@@ -1,0 +1,204 @@
+<article class="spot-detail" data-spot-id="{{spot._id}}">
+  <header class="detail-header">
+    <div>
+      <h1>{{spot.name}}</h1>
+      <p class="muted">{{spot.building}} &middot; {{spot.roomOrArea}}</p>
+      <p class="muted small">Submitted by {{spot.contributor.displayName}} &middot; Basic information last updated {{formatDateTime spot.updatedAt}}</p>
+    </div>
+    <div class="detail-actions">
+      {{#if user}}
+        <button type="button" class="btn btn-secondary" id="favorite-btn" data-spot-id="{{spot._id}}" aria-pressed="{{#if isFavorite}}true{{else}}false{{/if}}">
+          {{#if isFavorite}}&#9829; Saved to favorites{{else}}&#9825; Add to favorites{{/if}}
+        </button>
+        <a class="btn btn-secondary" href="/report?type=spot&amp;id={{spot._id}}">Report listing</a>
+      {{else}}
+        <a class="btn btn-secondary" href="/login">Log in to save, review or check in</a>
+      {{/if}}
+      {{#if canManage}}
+        <a class="btn btn-secondary" href="/spots/{{spot._id}}/edit">Edit</a>
+        <form action="/spots/{{spot._id}}/delete" method="POST" class="inline" data-confirm="Remove this study space and all of its reviews, comments and reports?">
+          <button type="submit" class="btn btn-danger">Remove</button>
+        </form>
+      {{/if}}
+    </div>
+  </header>
+
+  {{#if hasNotices}}
+    <section id="notices" class="notices" aria-labelledby="notices-heading">
+      <h2 id="notices-heading">Temporary notices</h2>
+      <ul class="notice-list">
+        {{#each activeNotices}}
+          <li class="notice notice-{{type}}">
+            <strong>{{typeLabel}}:</strong> {{text}}
+            <span class="muted small">&mdash; {{author.displayName}}, until {{formatDateTime endsAt}}</span>
+            {{#if (or (eq userId ../viewerId) ../isAdmin)}}
+              <form action="/notices/{{_id}}/delete" method="POST" class="inline"><button type="submit" class="link-btn">Remove</button></form>
+            {{/if}}
+          </li>
+        {{/each}}
+      </ul>
+    </section>
+  {{/if}}
+
+  <div class="detail-grid">
+    <section aria-labelledby="about-heading" class="card">
+      <h2 id="about-heading">About this space</h2>
+      <p>{{spot.description}}</p>
+      {{> amenityList spot}}
+      {{#if user}}<p><a href="/spots/{{spot._id}}/notices/new">Post a temporary notice</a> (maintenance, closure, unusual noise)</p>{{/if}}
+    </section>
+
+    <section aria-labelledby="crowd-heading" class="card">
+      <h2 id="crowd-heading">Crowd level right now</h2>
+      <p class="crowd-current">{{> crowdBadge status=crowdStatus}}</p>
+      <p class="muted small">Reports are submitted by students and expire after two hours. <a href="/spots/{{spot._id}}/trends">See weekly crowd trends</a>.</p>
+      {{#if user}}
+        <form id="checkin-form" class="checkin-form" data-spot-id="{{spot._id}}">
+          <fieldset>
+            <legend>I'm here &mdash; it is currently:</legend>
+            <label class="check"><input type="radio" name="crowdLevel" value="low" required> Low</label>
+            <label class="check"><input type="radio" name="crowdLevel" value="moderate"> Moderate</label>
+            <label class="check"><input type="radio" name="crowdLevel" value="busy"> Busy</label>
+          </fieldset>
+          <p class="form-error" id="checkin-error" role="alert" aria-live="polite"></p>
+          <button type="submit" class="btn btn-small">Submit crowd report</button>
+        </form>
+      {{/if}}
+      <h3>Recent reports</h3>
+      <ul id="checkin-history" class="plain-list">
+        {{#each crowdHistory}}
+          <li><span class="badge badge-{{crowdLevel}} {{#if expired}}badge-expired{{/if}}">{{crowdLevelLabel}}</span> {{formatDateTime createdAt}} by {{author.displayName}}{{#if expired}} <span class="muted small">(expired)</span>{{/if}}</li>
+        {{/each}}
+        {{#unless hasHistory}}<li class="muted" id="no-history">No reports yet.</li>{{/unless}}
+      </ul>
+    </section>
+  </div>
+
+  <section id="reviews" aria-labelledby="reviews-heading">
+    <h2 id="reviews-heading">Ratings &amp; reviews</h2>
+    {{#if ratings.count}}
+      <dl class="rating-grid">
+        <div><dt>Overall</dt><dd>{{ratings.overall}}</dd></div>
+        <div><dt>Quietness</dt><dd>{{ratings.quietness}}</dd></div>
+        <div><dt>Seating</dt><dd>{{ratings.seating}}</dd></div>
+        <div><dt>Outlets</dt><dd>{{ratings.outlets}}</dd></div>
+      </dl>
+      <p class="muted small">Averages out of 5 from {{ratings.count}} review{{#if (gt ratings.count 1)}}s{{/if}}.</p>
+    {{else}}
+      <p class="muted">No ratings yet.</p>
+    {{/if}}
+
+    {{#if user}}
+      {{#if viewerReview}}
+        <p>You reviewed this space on {{formatDate viewerReview.createdAt}}. <a href="/reviews/{{viewerReview._id}}/edit">Edit your review</a></p>
+      {{else}}
+        <details class="review-form-box" open>
+          <summary>Write a review</summary>
+          <form id="review-form" class="form" action="/reviews/spot/{{spot._id}}" method="POST" novalidate>
+            <div class="form-row four">
+              <div><label for="quietness">Quietness (1-5)</label><input id="quietness" name="quietness" type="number" min="1" max="5" required></div>
+              <div><label for="seating">Seating (1-5)</label><input id="seating" name="seating" type="number" min="1" max="5" required></div>
+              <div><label for="outlets">Outlets (1-5)</label><input id="outlets" name="outlets" type="number" min="1" max="5" required></div>
+              <div><label for="overall">Overall (1-5)</label><input id="overall" name="overall" type="number" min="1" max="5" required></div>
+            </div>
+            <label for="review-text">Your review</label>
+            <textarea id="review-text" name="text" rows="4" required maxlength="2000"></textarea>
+            <p class="form-error" id="review-error" role="alert" aria-live="polite"></p>
+            <button type="submit" class="btn">Post review</button>
+          </form>
+        </details>
+      {{/if}}
+    {{/if}}
+
+    {{#if hasReviews}}
+      <ul class="review-list plain-list">
+        {{#each reviews}}
+          <li class="card review">
+            <p class="review-meta"><strong>{{author.displayName}}</strong> <span class="muted small">{{formatDateTime createdAt}}{{#if edited}} (edited {{formatDateTime updatedAt}}){{/if}}</span></p>
+            <p class="review-scores small">Overall {{ratings.overall}} &middot; Quiet {{ratings.quietness}} &middot; Seating {{ratings.seating}} &middot; Outlets {{ratings.outlets}}</p>
+            <p>{{text}}</p>
+            <p class="small">
+              {{#if (eq userId ../viewerId)}}
+                <a href="/reviews/{{_id}}/edit">Edit</a> &middot;
+                <form action="/reviews/{{_id}}/delete" method="POST" class="inline" data-confirm="Delete your review?"><button type="submit" class="link-btn">Delete</button></form>
+              {{else}}
+                {{#if ../isAdmin}}<form action="/reviews/{{_id}}/delete" method="POST" class="inline" data-confirm="Delete this review?"><button type="submit" class="link-btn">Delete (admin)</button></form> &middot;{{/if}}
+                {{#if ../user}}<a href="/report?type=review&amp;id={{_id}}">Report</a>{{/if}}
+              {{/if}}
+            </p>
+          </li>
+        {{/each}}
+      </ul>
+    {{else}}
+      <p class="muted">No reviews yet.</p>
+    {{/if}}
+  </section>
+
+  <section id="comments" aria-labelledby="comments-heading">
+    <h2 id="comments-heading">Questions &amp; comments</h2>
+    {{#if user}}
+      <form id="comment-form" class="form comment-form" data-spot-id="{{spot._id}}">
+        <label for="comment-text">Ask a question or share an observation</label>
+        <textarea id="comment-text" name="text" rows="3" required maxlength="1000"></textarea>
+        <p class="form-error" id="comment-error" role="alert" aria-live="polite"></p>
+        <button type="submit" class="btn btn-small">Post comment</button>
+      </form>
+    {{else}}
+      <p class="muted"><a href="/login">Log in</a> to ask a question.</p>
+    {{/if}}
+
+    <ul id="thread-list" class="plain-list thread-list">
+      {{#each threads}}
+        <li class="card comment" data-comment-id="{{_id}}">
+          {{#if isDeleted}}
+            <p class="muted"><em>Comment deleted</em></p>
+          {{else}}
+            <p class="review-meta"><strong>{{author.displayName}}</strong> <span class="muted small">{{formatDateTime createdAt}}{{#if edited}} (edited){{/if}}</span></p>
+            <p>{{text}}</p>
+            <p class="small">
+              {{#if (eq userId ../viewerId)}}
+                <a href="/comments/{{_id}}/edit">Edit</a> &middot;
+                <form action="/comments/{{_id}}/delete" method="POST" class="inline" data-confirm="Delete your comment?"><button type="submit" class="link-btn">Delete</button></form>
+              {{else}}
+                {{#if ../isAdmin}}<form action="/comments/{{_id}}/delete" method="POST" class="inline" data-confirm="Delete this comment?"><button type="submit" class="link-btn">Delete (admin)</button></form> &middot;{{/if}}
+                {{#if ../user}}<a href="/report?type=comment&amp;id={{_id}}">Report</a>{{/if}}
+              {{/if}}
+              {{#if ../user}} &middot; <button type="button" class="link-btn reply-toggle" data-parent-id="{{_id}}">Reply</button>{{/if}}
+            </p>
+          {{/if}}
+          <ul class="plain-list replies">
+            {{#each replies}}
+              <li class="reply" data-comment-id="{{_id}}">
+                {{#if isDeleted}}
+                  <p class="muted"><em>Comment deleted</em></p>
+                {{else}}
+                  <p class="review-meta"><strong>{{author.displayName}}</strong> <span class="muted small">{{formatDateTime createdAt}}{{#if edited}} (edited){{/if}}</span></p>
+                  <p>{{text}}</p>
+                  <p class="small">
+                    {{#if (eq userId ../../viewerId)}}
+                      <a href="/comments/{{_id}}/edit">Edit</a> &middot;
+                      <form action="/comments/{{_id}}/delete" method="POST" class="inline" data-confirm="Delete your reply?"><button type="submit" class="link-btn">Delete</button></form>
+                    {{else}}
+                      {{#if ../../isAdmin}}<form action="/comments/{{_id}}/delete" method="POST" class="inline" data-confirm="Delete this reply?"><button type="submit" class="link-btn">Delete (admin)</button></form> &middot;{{/if}}
+                      {{#if ../../user}}<a href="/report?type=comment&amp;id={{_id}}">Report</a>{{/if}}
+                    {{/if}}
+                  </p>
+                {{/if}}
+              </li>
+            {{/each}}
+          </ul>
+          {{#if ../user}}{{#unless isDeleted}}
+            <form class="reply-form hidden" data-spot-id="{{../spot._id}}" data-parent-id="{{_id}}">
+              <label for="reply-{{_id}}" class="visually-hidden">Your reply</label>
+              <textarea id="reply-{{_id}}" name="text" rows="2" required maxlength="1000" placeholder="Write a reply"></textarea>
+              <p class="form-error" role="alert" aria-live="polite"></p>
+              <button type="submit" class="btn btn-small">Post reply</button>
+            </form>
+          {{/unless}}{{/if}}
+        </li>
+      {{/each}}
+      {{#unless hasThreads}}<li class="muted" id="no-threads">No comments yet.</li>{{/unless}}
+    </ul>
+  </section>
+</article>
+<script src="/public/js/spotDetail.js"></script>

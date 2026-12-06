@@ -1,0 +1,19 @@
+{
+  "name": "studyspot",
+  "version": "1.0.0",
+  "description": "StudySpot - A Stevens campus study space finder for CS 546",
+  "type": "module",
+  "main": "app.js",
+  "scripts": {
+    "start": "node app.js",
+    "seed": "node tasks/seed.js"
+  },
+  "dependencies": {
+    "bcrypt": "^6.0.0",
+    "express": "^4.21.2",
+    "express-handlebars": "^8.0.3",
+    "express-session": "^1.18.2",
+    "mongodb": "^6.20.0",
+    "xss": "^1.0.15"
+  }
+}

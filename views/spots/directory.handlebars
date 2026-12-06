@@ -1,0 +1,51 @@
+<h1>Study Spaces</h1>
+{{#if error}}<p class="alert alert-error" role="alert">{{error}}</p>{{/if}}
+
+<form class="filters" action="/spots" method="GET" aria-label="Search and filter study spaces">
+  <div class="filter-row">
+    <label for="q">Search</label>
+    <input id="q" type="text" name="q" value="{{filters.q}}" placeholder="Space or building name">
+  </div>
+  <div class="filter-row">
+    <label for="studyType">Study type</label>
+    <select id="studyType" name="studyType">
+      <option value="">Any</option>
+      {{#each studyTypeOptions}}<option value="{{this}}" {{selected this ../filters.studyType}}>{{capitalize this}}</option>{{/each}}
+    </select>
+    <label for="noiseLevel">Noise level</label>
+    <select id="noiseLevel" name="noiseLevel">
+      <option value="">Any</option>
+      {{#each noiseOptions}}<option value="{{this}}" {{selected this ../filters.noiseLevel}}>{{capitalize this}}</option>{{/each}}
+    </select>
+    <label for="outlets">Outlets</label>
+    <select id="outlets" name="outlets">
+      <option value="">Any</option>
+      {{#each outletOptions}}<option value="{{this}}" {{selected this ../filters.outlets}}>{{capitalize this}}</option>{{/each}}
+    </select>
+  </div>
+  <fieldset class="filter-row checks">
+    <legend>Must have</legend>
+    <label><input type="checkbox" name="accessible" value="true" {{checked filters.accessible}}> Wheelchair accessible</label>
+    <label><input type="checkbox" name="wifi" value="true" {{checked filters.wifi}}> Wi-Fi</label>
+    <label><input type="checkbox" name="whiteboard" value="true" {{checked filters.whiteboard}}> Whiteboard</label>
+  </fieldset>
+  <div class="filter-row">
+    <label for="sort">Sort by</label>
+    <select id="sort" name="sort">
+      <option value="name" {{selected "name" filters.sort}}>Name</option>
+      <option value="rating" {{selected "rating" filters.sort}}>Rating</option>
+      <option value="activity" {{selected "activity" filters.sort}}>Recent activity</option>
+    </select>
+    <button type="submit" class="btn">Apply</button>
+    <a href="/spots" class="btn btn-secondary">Clear</a>
+  </div>
+</form>
+
+{{#if hasSpots}}
+  <p class="muted">{{spots.length}} space{{#if (gt spots.length 1)}}s{{/if}} found</p>
+  <div class="grid">
+    {{#each spots}}{{> spotCard this}}{{/each}}
+  </div>
+{{else}}
+  <p>No study spaces match your search. {{#if user}}<a href="/spots/new">Know one? Submit it.</a>{{/if}}</p>
+{{/if}}

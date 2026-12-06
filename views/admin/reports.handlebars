@@ -1,0 +1,34 @@
+<h1>Moderation queue</h1>
+<section aria-labelledby="open-heading">
+  <h2 id="open-heading">Open reports</h2>
+  {{#if hasOpen}}
+    <div class="table-wrap">
+    <table>
+      <thead><tr><th scope="col">Submitted</th><th scope="col">Content</th><th scope="col">Reason</th><th scope="col">Details</th><th scope="col">Reporter</th><th scope="col">Actions</th></tr></thead>
+      <tbody>
+        {{#each open}}
+          <tr>
+            <td>{{formatDateTime createdAt}}</td>
+            <td>{{targetTypeLabel}} &middot; <a href="/spots/{{spotId}}">view space</a></td>
+            <td>{{reasonLabel}}</td>
+            <td>{{details}}</td>
+            <td>{{reporter.displayName}}</td>
+            <td>
+              <form action="/admin/reports/{{_id}}/dismiss" method="POST" class="inline"><button type="submit" class="btn btn-small btn-secondary">Dismiss</button></form>
+              <form action="/admin/reports/{{_id}}/remove" method="POST" class="inline" data-confirm="Remove the reported {{targetType}}? This cannot be undone."><button type="submit" class="btn btn-small btn-danger">Remove content</button></form>
+            </td>
+          </tr>
+        {{/each}}
+      </tbody>
+    </table>
+    </div>
+  {{else}}<p class="muted">No open reports.</p>{{/if}}
+</section>
+<section aria-labelledby="resolved-heading">
+  <h2 id="resolved-heading">Recently resolved</h2>
+  {{#if hasResolved}}
+    <ul class="plain-list">
+      {{#each resolved}}<li>{{formatDateTime resolvedAt}} &middot; {{targetTypeLabel}} reported as {{reasonLabel}} &rarr; <strong>{{status}}</strong></li>{{/each}}
+    </ul>
+  {{else}}<p class="muted">Nothing resolved yet.</p>{{/if}}
+</section>
