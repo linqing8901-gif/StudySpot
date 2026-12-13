@@ -8,17 +8,41 @@ import {
   checkId,
   checkString,
   checkRating,
+  checkEnum,
   clean,
   roundOne
 } from '../helpers.js';
 
-const toOutput = (r) => ({
-  ...r,
-  _id: r._id.toString(),
-  spotId: r.spotId.toString(),
-  userId: r.userId.toString(),
-  edited: r.updatedAt.getTime() !== r.createdAt.getTime()
-});
+// helpfulBy holds the IDs of users who marked the review helpful (older reviews may not have it).
+const toOutput = (r) => {
+  const helpfulBy = (r.helpfulBy || []).map((id) => id.toString());
+  return {
+    ...r,
+    _id: r._id.toString(),
+    spotId: r.spotId.toString(),
+    userId: r.userId.toString(),
+    helpfulBy,
+    helpfulCount: helpfulBy.length,
+    edited: r.updatedAt.getTime() !== r.createdAt.getTime()
+  };
+};
+
+export const REVIEW_SORTS = ['newest', 'highest', 'lowest', 'helpful'];
+
+// Sorts an output list of reviews in place. Ties fall back to newest first.
+const sortReviews = (list, sort) => {
+  const newest = (a, b) => b.createdAt - a.createdAt;
+  if (sort === 'highest') {
+    list.sort((a, b) => b.ratings.overall - a.ratings.overall || newest(a, b));
+  } else if (sort === 'lowest') {
+    list.sort((a, b) => a.ratings.overall - b.ratings.overall || newest(a, b));
+  } else if (sort === 'helpful') {
+    list.sort((a, b) => b.helpfulCount - a.helpfulCount || newest(a, b));
+  } else {
+    list.sort(newest);
+  }
+  return list;
+};
 
 const validateRatings = (ratings) => {
   if (!ratings || typeof ratings !== 'object') {
@@ -78,14 +102,35 @@ export const getReviewById = async (reviewId) => {
   return toOutput(review);
 };
 
-export const getReviewsBySpot = async (spotId) => {
+// sort: newest (default) | highest | lowest | helpful
+export const getReviewsBySpot = async (spotId, sort = 'newest') => {
   spotId = checkId(spotId, 'Study space ID');
+  sort = sort ? checkEnum(sort, REVIEW_SORTS, 'Review sort') : 'newest';
   const reviewCollection = await reviews();
-  const list = await reviewCollection
-    .find({spotId: new ObjectId(spotId)})
-    .sort({createdAt: -1})
-    .toArray();
-  return list.map(toOutput);
+  const list = await reviewCollection.find({spotId: new ObjectId(spotId)}).toArray();
+  return sortReviews(list.map(toOutput), sort);
+};
+
+// Marks / un-marks a review as helpful for this user. Authors cannot mark their own review.
+// Returns {helpful: boolean, helpfulCount: number}.
+export const toggleHelpful = async (reviewId, userId) => {
+  reviewId = checkId(reviewId, 'Review ID');
+  userId = checkId(userId, 'User ID');
+  const reviewCollection = await reviews();
+  const existing = await reviewCollection.findOne({_id: new ObjectId(reviewId)});
+  if (!existing) throw new NotFoundError('Review not found');
+  if (existing.userId.toString() === userId) {
+    throw new ValidationError('You cannot mark your own review as helpful');
+  }
+  const userObjectId = new ObjectId(userId);
+  const already = (existing.helpfulBy || []).some((id) => id.toString() === userId);
+  // $addToSet / $pull keep the array free of duplicates even with double clicks.
+  // updatedAt is not touched, so a helpful vote does not mark the review as "edited".
+  const update = already ? {$pull: {helpfulBy: userObjectId}} : {$addToSet: {helpfulBy: userObjectId}};
+  const updateInfo = await reviewCollection.updateOne({_id: existing._id}, update);
+  if (!updateInfo.acknowledged) throw new Error('Could not update the review');
+  const updated = toOutput(await reviewCollection.findOne({_id: existing._id}));
+  return {helpful: !already, helpfulCount: updated.helpfulCount};
 };
 
 export const getReviewsByUser = async (userId) => {
@@ -156,8 +201,22 @@ const emptySummary = () => ({
   seating: null,
   outlets: null,
   overall: null,
-  lastReviewAt: null
+  lastReviewAt: null,
+  distribution: buildDistribution([])
 });
+
+// How many reviews gave each overall score, 5 stars first.
+// [{stars: 5, count: 3, percent: 60}, {stars: 4, ...}, ... {stars: 1, ...}]
+const buildDistribution = (list) => {
+  const counts = {1: 0, 2: 0, 3: 0, 4: 0, 5: 0};
+  for (const r of list) counts[r.ratings.overall] += 1;
+  const n = list.length;
+  return [5, 4, 3, 2, 1].map((stars) => ({
+    stars,
+    count: counts[stars],
+    percent: n === 0 ? 0 : Math.round((counts[stars] / n) * 100)
+  }));
+};
 
 const summarize = (list) => {
   if (list.length === 0) return emptySummary();
@@ -169,6 +228,7 @@ const summarize = (list) => {
   }
   const n = list.length;
   return {
+    distribution: buildDistribution(list),
     count: n,
     quietness: roundOne(sums.quietness / n),
     seating: roundOne(sums.seating / n),

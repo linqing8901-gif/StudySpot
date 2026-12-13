@@ -71,15 +71,50 @@
     }
   });
 
-  // ---------- review form (new + edit) ----------
-  $('#review-form').on('submit', function (e) {
-    var V = window.StudySpotValidate;
-    var err =
-      V.rating($('#quietness').val(), 'Quietness') ||
-      V.rating($('#seating').val(), 'Seating') ||
-      V.rating($('#outlets').val(), 'Outlets') ||
-      V.rating($('#overall').val(), 'Overall') ||
-      V.text($('#review-text').val(), 'Review', 1, 2000);
+  // ---------- review form (new + edit): inline validation ----------
+  // Each field is checked when the user leaves it, and the message appears right under it.
+  var reviewFields = [
+    {id: 'quietness', check: function (v) { return window.StudySpotValidate.rating(v, 'Quietness'); }},
+    {id: 'seating', check: function (v) { return window.StudySpotValidate.rating(v, 'Seating'); }},
+    {id: 'outlets', check: function (v) { return window.StudySpotValidate.rating(v, 'Outlets'); }},
+    {id: 'overall', check: function (v) { return window.StudySpotValidate.rating(v, 'Overall'); }},
+    {id: 'review-text', check: function (v) { return window.StudySpotValidate.text(v, 'Review', 1, 2000); }}
+  ];
+
+  function checkReviewField(field) {
+    var $input = $('#' + field.id);
+    var err = field.check($input.val());
+    $('#' + field.id + '-error').text(err || '');
+    $input.attr('aria-invalid', err ? 'true' : 'false');
+    return err;
+  }
+
+  // Returns the first error message (or null) and marks every invalid field.
+  window.StudySpotValidate.reviewForm = function () {
+    var first = null;
+    for (var i = 0; i < reviewFields.length; i++) {
+      var err = checkReviewField(reviewFields[i]);
+      if (err && !first) first = err;
+    }
+    return first;
+  };
+
+  $.each(reviewFields, function (i, field) {
+    $(document).on('blur', '#' + field.id, function () {
+      if ($('#review-form').length) checkReviewField(field);
+    });
+  });
+
+  function updateReviewCount() {
+    var $text = $('#review-text');
+    if ($text.length) $('#review-text-count').text($text.val().length + ' / 2000');
+  }
+  $(document).on('input', '#review-text', updateReviewCount);
+  updateReviewCount();
+
+  // The edit page submits normally; the detail page form (data-spot-id) is sent with AJAX in reviews.js.
+  $('#review-form').not('[data-spot-id]').on('submit', function (e) {
+    var err = window.StudySpotValidate.reviewForm();
     if (err) {
       e.preventDefault();
       $('#review-error').text(err);

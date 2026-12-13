@@ -20,7 +20,7 @@
           <li><a href="/spots/new">Submit a Space</a></li>
           <li><a href="/account/favorites">Favorites</a></li>
           <li><a href="/account">My Account</a></li>
-          {{#if isAdmin}}<li><a href="/admin/reports">Moderation</a></li>{{/if}}
+          {{#if isAdmin}}<li><a href="/admin">Admin{{#if openReportCount}} <span class="nav-badge">{{openReportCount}}<span class="visually-hidden"> open reports</span></span>{{/if}}</a></li>{{/if}}
           <li><a href="/logout">Log out ({{user.username}})</a></li>
         {{else}}
           <li><a href="/login">Log in</a></li>

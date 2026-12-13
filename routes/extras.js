@@ -1,6 +1,6 @@
 // Extra features: temporary notices, content reports, admin moderation, crowd trends page.
 import {Router} from 'express';
-import {noticeData, reportData, spotData, reviewData, commentData, checkInData, userData} from '../data/index.js';
+import {noticeData, reportData, spotData, reviewData, commentData, checkInData, userData, adminData} from '../data/index.js';
 import {requireAuthentication, requireAdmin} from '../middleware.js';
 import {renderError, statusFor, messageFor} from './routeHelpers.js';
 import {NOTICE_TYPES, REPORT_REASONS} from '../helpers.js';
@@ -93,6 +93,72 @@ router
   });
 
 // ---------- admin moderation ----------
+// GET /admin -> dashboard: site totals, open reports, newest submissions
+router.get('/admin', requireAuthentication, requireAdmin, async (req, res) => {
+  try {
+    const [counts, newestSpots, newestReviews, openReports] = await Promise.all([
+      adminData.getDashboardCounts(),
+      adminData.getNewestSpots(5),
+      adminData.getNewestReviews(5),
+      reportData.getOpenReports()
+    ]);
+    res.render('admin/dashboard', {
+      title: 'Admin dashboard',
+      counts,
+      newestSpots,
+      newestReviews,
+      latestReports: openReports.slice(0, 5),
+      hasReports: openReports.length > 0,
+      moreReports: openReports.length > 5
+    });
+  } catch (e) {
+    renderError(res, e);
+  }
+});
+
+// GET /admin/notices?show=active|expired|all -> every notice on the site
+router.get('/admin/notices', requireAuthentication, requireAdmin, async (req, res) => {
+  const show = ['active', 'expired', 'all'].includes(req.query.show) ? req.query.show : 'active';
+  try {
+    const list = await adminData.getAllNotices(show);
+    res.render('admin/notices', {
+      title: 'Manage notices',
+      notices: list,
+      hasNotices: list.length > 0,
+      show,
+      tabs: [
+        {value: 'active', label: 'Active', current: show === 'active'},
+        {value: 'expired', label: 'Expired', current: show === 'expired'},
+        {value: 'all', label: 'All', current: show === 'all'}
+      ],
+      message: req.query.done === 'deleted' ? 'Notice removed.' : req.query.done === 'cleaned' ? 'Expired notices removed.' : null
+    });
+  } catch (e) {
+    renderError(res, e);
+  }
+});
+
+// POST /admin/notices/:id/delete -> admin removes any notice, then returns to the list
+router.post('/admin/notices/:id/delete', requireAuthentication, requireAdmin, async (req, res) => {
+  try {
+    await noticeData.deleteNotice(req.params.id, req.session.user._id, true);
+    const show = ['active', 'expired', 'all'].includes(req.body.show) ? req.body.show : 'active';
+    res.redirect(`/admin/notices?show=${show}&done=deleted`);
+  } catch (e) {
+    renderError(res, e);
+  }
+});
+
+// POST /admin/notices/cleanup -> delete all expired notices at once
+router.post('/admin/notices/cleanup', requireAuthentication, requireAdmin, async (req, res) => {
+  try {
+    await adminData.deleteExpiredNotices();
+    res.redirect('/admin/notices?show=expired&done=cleaned');
+  } catch (e) {
+    renderError(res, e);
+  }
+});
+
 router.get('/admin/reports', requireAuthentication, requireAdmin, async (req, res) => {
   try {
     const [open, resolved] = await Promise.all([reportData.getOpenReports(), reportData.getResolvedReports()]);

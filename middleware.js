@@ -1,4 +1,5 @@
 // Reusable middleware (same style as Lab 10).
+import {countOpenReports} from './data/admin.js';
 
 export const requestLogger = (req, res, next) => {
   const who = req.session.user
@@ -46,6 +47,20 @@ export const requireAdmin = (req, res, next) => {
       status: 403,
       error: 'You do not have permission to view this page.'
     });
+  }
+  next();
+};
+
+// Admins see how many reports are waiting, as a badge on the "Admin" nav link.
+// Runs after exposeUserToViews. A database error must not break the page, so it just shows no badge.
+export const exposeOpenReportCount = async (req, res, next) => {
+  res.locals.openReportCount = 0;
+  if (res.locals.isAdmin) {
+    try {
+      res.locals.openReportCount = await countOpenReports();
+    } catch (e) {
+      console.log(`Could not count open reports: ${e.message}`);
+    }
   }
   next();
 };
