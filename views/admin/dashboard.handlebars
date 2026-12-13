@@ -1,0 +1,57 @@
+<h1>Admin dashboard</h1>
+{{> adminNav current="dashboard"}}
+
+<section aria-labelledby="totals-heading">
+  <h2 id="totals-heading">Site totals</h2>
+  <dl class="stat-grid">
+    <div class="stat{{#if counts.openReports}} stat-alert{{/if}}"><dt>Open reports</dt><dd><a href="/admin/reports">{{counts.openReports}}</a></dd></div>
+    <div class="stat"><dt>Study spaces</dt><dd>{{counts.spotCount}}</dd><dd class="stat-note">{{counts.newSpots}} new this week</dd></div>
+    <div class="stat"><dt>Reviews</dt><dd>{{counts.reviewCount}}</dd></div>
+    <div class="stat"><dt>Comments</dt><dd>{{counts.commentCount}}</dd></div>
+    <div class="stat"><dt>Users</dt><dd>{{counts.userCount}}</dd></div>
+    <div class="stat"><dt>Check-ins (24h)</dt><dd>{{counts.checkIns24h}}</dd></div>
+    <div class="stat"><dt>Active notices</dt><dd><a href="/admin/notices">{{counts.activeNotices}}</a></dd></div>
+  </dl>
+</section>
+
+<div class="detail-grid">
+  <section class="card" aria-labelledby="reports-heading">
+    <h2 id="reports-heading">Latest open reports</h2>
+    {{#if hasReports}}
+      <ul class="plain-list admin-list">
+        {{#each latestReports}}
+          <li>
+            <strong>{{targetTypeLabel}}</strong> in <a href="/spots/{{spotId}}">{{spotName}}</a> &middot; {{reasonLabel}}
+            <span class="muted small">{{formatDateTime createdAt}}</span>
+            <p class="small preview">{{preview}}</p>
+          </li>
+        {{/each}}
+      </ul>
+      <p><a href="/admin/reports">{{#if moreReports}}See all open reports{{else}}Go to the moderation queue{{/if}} &rarr;</a></p>
+    {{else}}
+      <p class="muted">No open reports. Nice.</p>
+    {{/if}}
+  </section>
+
+  <section class="card" aria-labelledby="new-spots-heading">
+    <h2 id="new-spots-heading">Newest study spaces</h2>
+    {{#if newestSpots.length}}
+      <ul class="plain-list admin-list">
+        {{#each newestSpots}}
+          <li><a href="/spots/{{_id}}">{{name}}</a> <span class="muted small">{{building}}</span><br><span class="muted small">by {{submitter.displayName}} &middot; {{formatDateTime createdAt}}</span></li>
+        {{/each}}
+      </ul>
+    {{else}}<p class="muted">No study spaces yet.</p>{{/if}}
+  </section>
+
+  <section class="card" aria-labelledby="new-reviews-heading">
+    <h2 id="new-reviews-heading">Newest reviews</h2>
+    {{#if newestReviews.length}}
+      <ul class="plain-list admin-list">
+        {{#each newestReviews}}
+          <li><a href="/spots/{{spotId}}#reviews">{{spotName}}</a> &middot; {{overall}}/5 <span class="muted small">by {{author.displayName}}, {{formatDateTime createdAt}}</span><p class="small preview">{{text}}</p></li>
+        {{/each}}
+      </ul>
+    {{else}}<p class="muted">No reviews yet.</p>{{/if}}
+  </section>
+</div>
