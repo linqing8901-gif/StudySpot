@@ -1,13 +1,15 @@
 <h1>Edit your review of {{spot.name}}</h1>
 <form id="review-form" class="form" action="/reviews/{{review._id}}/edit" method="POST" novalidate>
   <div class="form-row four">
-    <div><label for="quietness">Quietness (1-5)</label><input id="quietness" name="quietness" type="number" min="1" max="5" required value="{{review.ratings.quietness}}"></div>
-    <div><label for="seating">Seating (1-5)</label><input id="seating" name="seating" type="number" min="1" max="5" required value="{{review.ratings.seating}}"></div>
-    <div><label for="outlets">Outlets (1-5)</label><input id="outlets" name="outlets" type="number" min="1" max="5" required value="{{review.ratings.outlets}}"></div>
-    <div><label for="overall">Overall (1-5)</label><input id="overall" name="overall" type="number" min="1" max="5" required value="{{review.ratings.overall}}"></div>
+    <div><label for="quietness">Quietness (1-5)</label><input id="quietness" name="quietness" type="number" min="1" max="5" required value="{{review.ratings.quietness}}" aria-describedby="quietness-error"><span class="field-error" id="quietness-error"></span></div>
+    <div><label for="seating">Seating (1-5)</label><input id="seating" name="seating" type="number" min="1" max="5" required value="{{review.ratings.seating}}" aria-describedby="seating-error"><span class="field-error" id="seating-error"></span></div>
+    <div><label for="outlets">Outlets (1-5)</label><input id="outlets" name="outlets" type="number" min="1" max="5" required value="{{review.ratings.outlets}}" aria-describedby="outlets-error"><span class="field-error" id="outlets-error"></span></div>
+    <div><label for="overall">Overall (1-5)</label><input id="overall" name="overall" type="number" min="1" max="5" required value="{{review.ratings.overall}}" aria-describedby="overall-error"><span class="field-error" id="overall-error"></span></div>
   </div>
   <label for="review-text">Your review</label>
-  <textarea id="review-text" name="text" rows="5" required maxlength="2000">{{review.text}}</textarea>
+  <textarea id="review-text" name="text" rows="5" required maxlength="2000" aria-describedby="review-text-error review-text-count">{{review.text}}</textarea>
+  <span class="field-error" id="review-text-error"></span>
+  <span class="muted small" id="review-text-count"></span>
   <p class="form-error" id="review-error" role="alert" aria-live="polite"></p>
   <button type="submit" class="btn">Save review</button>
   <a class="btn btn-secondary" href="/spots/{{spot._id}}#reviews">Cancel</a>
