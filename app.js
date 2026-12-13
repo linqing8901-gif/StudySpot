@@ -2,7 +2,7 @@ import express from 'express';
 import {engine} from 'express-handlebars';
 import session from 'express-session';
 import configRoutes from './routes/index.js';
-import {requestLogger, exposeUserToViews} from './middleware.js';
+import {requestLogger, exposeUserToViews, exposeOpenReportCount} from './middleware.js';
 import {formatDateTime, formatDate, capitalize} from './helpers.js';
 
 const app = express();
@@ -58,6 +58,7 @@ app.use(
 
 app.use(requestLogger);
 app.use(exposeUserToViews);
+app.use(exposeOpenReportCount);
 
 configRoutes(app);
 
