@@ -1,15 +1,17 @@
 <h1>Moderation queue</h1>
+{{> adminNav current="reports"}}
 <section aria-labelledby="open-heading">
   <h2 id="open-heading">Open reports</h2>
   {{#if hasOpen}}
     <div class="table-wrap">
     <table>
-      <thead><tr><th scope="col">Submitted</th><th scope="col">Content</th><th scope="col">Reason</th><th scope="col">Details</th><th scope="col">Reporter</th><th scope="col">Actions</th></tr></thead>
+      <thead><tr><th scope="col">Submitted</th><th scope="col">Content</th><th scope="col">Reported text</th><th scope="col">Reason</th><th scope="col">Details</th><th scope="col">Reporter</th><th scope="col">Actions</th></tr></thead>
       <tbody>
         {{#each open}}
           <tr>
             <td>{{formatDateTime createdAt}}</td>
-            <td>{{targetTypeLabel}} &middot; <a href="/spots/{{spotId}}">view space</a></td>
+            <td>{{targetTypeLabel}} in <a href="/spots/{{spotId}}">{{spotName}}</a></td>
+            <td class="preview">{{preview}}</td>
             <td>{{reasonLabel}}</td>
             <td>{{details}}</td>
             <td>{{reporter.displayName}}</td>

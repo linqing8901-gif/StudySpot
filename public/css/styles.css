@@ -170,6 +170,22 @@ form.inline { display: inline; }
 
 /* tables */
 .table-wrap { overflow-x: auto; }
+
+/* admin pages */
+.nav-badge { display: inline-block; min-width: 1.3rem; padding: 0 .35rem; margin-left: .2rem; border-radius: 999px; background: #fff; color: var(--red); font-size: .75rem; font-weight: 700; line-height: 1.3rem; text-align: center; }
+.admin-nav, .tab-links { display: flex; flex-wrap: wrap; gap: .25rem; margin: 0 0 1rem; border-bottom: 1px solid var(--line); }
+.admin-nav a, .tab-links a { padding: .4rem .8rem; text-decoration: none; border-bottom: 3px solid transparent; }
+.admin-nav a[aria-current="page"], .tab-links a[aria-current="page"] { border-bottom-color: var(--red); font-weight: 600; }
+.stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: .6rem; margin: .5rem 0 1rem; }
+.stat { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: .6rem .8rem; }
+.stat dt { font-size: .8rem; color: var(--muted); }
+.stat dd { margin: 0; font-size: 1.6rem; font-weight: 700; }
+.stat dd.stat-note { font-size: .8rem; font-weight: 400; color: var(--muted); }
+.stat-alert { border-color: var(--busy); background: #fdecea; }
+.admin-list li { padding: .5rem 0; border-bottom: 1px solid var(--line); }
+.admin-list li:last-child { border-bottom: none; }
+.preview { color: #333; margin: .2rem 0 0; overflow-wrap: anywhere; }
+.row-expired td { color: var(--muted); background: #fafafa; }
 table { border-collapse: collapse; width: 100%; background: var(--card); }
 th, td { border: 1px solid var(--line); padding: .45rem .6rem; text-align: left; vertical-align: top; }
 thead th { background: #eef1f5; }

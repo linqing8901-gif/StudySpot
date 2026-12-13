@@ -1,0 +1,42 @@
+<h1>Manage notices</h1>
+{{> adminNav current="notices"}}
+{{#if message}}<p class="alert alert-success" role="status">{{message}}</p>{{/if}}
+<p class="muted">Temporary notices posted by students on any study space. Remove ones that are wrong, rude or outdated.</p>
+
+<nav class="tab-links" aria-label="Filter notices">
+  {{#each tabs}}<a href="/admin/notices?show={{value}}"{{#if current}} aria-current="page"{{/if}}>{{label}}</a>{{/each}}
+</nav>
+
+{{#if (eq show "expired")}}{{#if hasNotices}}
+  <form action="/admin/notices/cleanup" method="POST" class="inline" data-confirm="Delete every expired notice? This cannot be undone.">
+    <button type="submit" class="btn btn-small btn-danger">Delete all expired notices</button>
+  </form>
+{{/if}}{{/if}}
+
+{{#if hasNotices}}
+  <div class="table-wrap">
+  <table>
+    <caption class="visually-hidden">Notices ({{show}})</caption>
+    <thead><tr><th scope="col">Space</th><th scope="col">Type</th><th scope="col">Notice</th><th scope="col">Posted by</th><th scope="col">Ends</th><th scope="col">Action</th></tr></thead>
+    <tbody>
+      {{#each notices}}
+        <tr{{#unless active}} class="row-expired"{{/unless}}>
+          <td><a href="/spots/{{spotId}}#notices">{{spotName}}</a></td>
+          <td>{{typeLabel}}</td>
+          <td>{{text}}</td>
+          <td>{{author.displayName}}<br><span class="muted small">{{formatDateTime createdAt}}</span></td>
+          <td>{{formatDateTime endsAt}}{{#unless active}} <span class="muted small">(expired)</span>{{/unless}}</td>
+          <td>
+            <form action="/admin/notices/{{_id}}/delete" method="POST" class="inline" data-confirm="Remove this notice?">
+              <input type="hidden" name="show" value="{{../show}}">
+              <button type="submit" class="btn btn-small btn-danger">Remove</button>
+            </form>
+          </td>
+        </tr>
+      {{/each}}
+    </tbody>
+  </table>
+  </div>
+{{else}}
+  <p class="muted">No {{#if (eq show "all")}}notices{{else}}{{show}} notices{{/if}}.</p>
+{{/if}}

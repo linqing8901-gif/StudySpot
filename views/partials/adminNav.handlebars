@@ -1,0 +1,5 @@
+<nav class="admin-nav" aria-label="Admin sections">
+  <a href="/admin"{{#if (eq current "dashboard")}} aria-current="page"{{/if}}>Dashboard</a>
+  <a href="/admin/reports"{{#if (eq current "reports")}} aria-current="page"{{/if}}>Reports{{#if @root.openReportCount}} ({{@root.openReportCount}}){{/if}}</a>
+  <a href="/admin/notices"{{#if (eq current "notices")}} aria-current="page"{{/if}}>Notices</a>
+</nav>
