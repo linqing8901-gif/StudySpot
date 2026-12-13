@@ -78,10 +78,35 @@ export const getReportById = async (reportId) => {
   return toOutput(r);
 };
 
+// Adds spotName and a short preview of the reported content, so the admin can decide
+// without opening every page. Content that no longer exists gets a clear label.
+const shorten = (text, max = 140) => (text.length > max ? `${text.slice(0, max - 3)}...` : text);
+
+const attachPreviews = async (list) => {
+  const spotCol = await studySpots();
+  const reviewCol = await reviews();
+  const commentCol = await comments();
+  for (const r of list) {
+    const spot = await spotCol.findOne({_id: new ObjectId(r.spotId)}, {projection: {name: 1}});
+    r.spotName = spot ? spot.name : 'Deleted space';
+    if (r.targetType === 'spot') {
+      r.preview = spot ? spot.name : '(space no longer exists)';
+    } else if (r.targetType === 'review') {
+      const review = await reviewCol.findOne({_id: new ObjectId(r.targetId)}, {projection: {text: 1}});
+      r.preview = review ? shorten(review.text) : '(review no longer exists)';
+    } else {
+      const comment = await commentCol.findOne({_id: new ObjectId(r.targetId)}, {projection: {text: 1, isDeleted: 1}});
+      if (!comment) r.preview = '(comment no longer exists)';
+      else r.preview = comment.isDeleted ? '(comment was deleted by its author)' : shorten(comment.text);
+    }
+  }
+  return list;
+};
+
 export const getOpenReports = async () => {
   const reportCollection = await reports();
   const list = await reportCollection.find({status: 'open'}).sort({createdAt: -1}).toArray();
-  return list.map(toOutput);
+  return attachPreviews(list.map(toOutput));
 };
 
 export const getResolvedReports = async (limit = 30) => {
