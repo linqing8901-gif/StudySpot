@@ -85,4 +85,38 @@
       $('#review-error').text(err);
     }
   });
+
+    // ---------- change password (AJAX) ----------
+  $('#password-form').on('submit', function (e) {
+    e.preventDefault();
+    var form = this;
+    var V = window.StudySpotValidate;
+    var $err = $('#password-error').text('');
+    var $ok = $('#password-success').text('');
+    var data = {
+      currentPassword: $('#currentPassword').val(),
+      newPassword: $('#newPassword').val(),
+      confirmPassword: $('#confirmPassword').val()
+    };
+    var err =
+      (!data.currentPassword ? 'Enter your current password' : null) ||
+      V.password(data.newPassword) ||
+      (data.newPassword !== data.confirmPassword ? 'New passwords do not match' : null);
+    if (err){
+      return $err.text(err);
+    }
+
+    var $btn = $(form).find('button').prop('disabled', true);
+    $.ajax({url: '/account/password', method: 'POST', contentType: 'application/json', data: JSON.stringify(data)})
+      .done(function () {
+        form.reset();
+        $ok.text('Password updated.');
+      })
+      .fail(function (xhr) {
+        $err.text((xhr.responseJSON && xhr.responseJSON.error) || 'Could not update your password.');
+      })
+      .always(function () {
+        $btn.prop('disabled', false);
+      });
+  });
 })(jQuery);
