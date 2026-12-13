@@ -71,7 +71,8 @@ router
 router.get('/:id', async (req, res) => {
   try {
     const viewerId = req.session.user ? req.session.user._id : null;
-    const details = await spotData.getSpotDetails(req.params.id, viewerId);
+    const details = await spotData.getSpotDetails(req.params.id, viewerId, req.query.reviewSort);
+    const reviewSort = details.reviewSort;
     const isAdmin = !!(req.session.user && req.session.user.role === 'admin');
     const canManage = !!(req.session.user && (details.spot.createdBy === viewerId || isAdmin));
     res.render('spots/detail', {
@@ -79,6 +80,13 @@ router.get('/:id', async (req, res) => {
       ...details,
       canManage,
       hasReviews: details.reviews.length > 0,
+      reviewSort,
+      reviewSortOptions: [
+        {value: 'newest', label: 'Newest'},
+        {value: 'highest', label: 'Highest rated'},
+        {value: 'lowest', label: 'Lowest rated'},
+        {value: 'helpful', label: 'Most helpful'}
+      ],
       hasThreads: details.threads.length > 0,
       hasHistory: details.crowdHistory.length > 0,
       hasNotices: details.activeNotices.length > 0,

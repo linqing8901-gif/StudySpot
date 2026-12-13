@@ -76,62 +76,85 @@
 
   <section id="reviews" aria-labelledby="reviews-heading">
     <h2 id="reviews-heading">Ratings &amp; reviews</h2>
-    {{#if ratings.count}}
+    <div id="rating-summary" class="rating-summary{{#unless ratings.count}} hidden{{/unless}}">
       <dl class="rating-grid">
-        <div><dt>Overall</dt><dd>{{ratings.overall}}</dd></div>
-        <div><dt>Quietness</dt><dd>{{ratings.quietness}}</dd></div>
-        <div><dt>Seating</dt><dd>{{ratings.seating}}</dd></div>
-        <div><dt>Outlets</dt><dd>{{ratings.outlets}}</dd></div>
+        <div><dt>Overall</dt><dd data-rating="overall">{{ratings.overall}}</dd></div>
+        <div><dt>Quietness</dt><dd data-rating="quietness">{{ratings.quietness}}</dd></div>
+        <div><dt>Seating</dt><dd data-rating="seating">{{ratings.seating}}</dd></div>
+        <div><dt>Outlets</dt><dd data-rating="outlets">{{ratings.outlets}}</dd></div>
       </dl>
-      <p class="muted small">Averages out of 5 from {{ratings.count}} review{{#if (gt ratings.count 1)}}s{{/if}}.</p>
-    {{else}}
-      <p class="muted">No ratings yet.</p>
-    {{/if}}
+      <p class="muted small">Averages out of 5 from <span id="rating-count">{{ratings.count}} review{{#if (gt ratings.count 1)}}s{{/if}}</span>.</p>
+      <table class="rating-dist" aria-describedby="rating-dist-caption">
+        <caption id="rating-dist-caption">How reviewers rated this space overall</caption>
+        <tbody>
+          {{#each ratings.distribution}}
+            <tr data-stars="{{stars}}">
+              <th scope="row">{{stars}} &#9733;</th>
+              <td class="dist-bar-cell"><span class="dist-track"><span class="dist-bar" style="width: {{percent}}%"></span></span></td>
+              <td class="dist-count"><span class="dist-number">{{count}}</span> <span class="muted small">(<span class="dist-percent">{{percent}}</span>%)</span></td>
+            </tr>
+          {{/each}}
+        </tbody>
+      </table>
+    </div>
+    <p id="no-ratings" class="muted{{#if ratings.count}} hidden{{/if}}">No ratings yet.</p>
 
     {{#if user}}
-      {{#if viewerReview}}
-        <p>You reviewed this space on {{formatDate viewerReview.createdAt}}. <a href="/reviews/{{viewerReview._id}}/edit">Edit your review</a></p>
-      {{else}}
-        <details class="review-form-box" open>
+      <p id="own-review-note" class="{{#unless viewerReview}}hidden{{/unless}}">You reviewed this space on <span id="own-review-date">{{formatDate viewerReview.createdAt}}</span>. <a id="own-review-edit" href="/reviews/{{viewerReview._id}}/edit">Edit your review</a></p>
+      {{#unless viewerReview}}
+        <details class="review-form-box" id="review-form-box" open>
           <summary>Write a review</summary>
-          <form id="review-form" class="form" action="/reviews/spot/{{spot._id}}" method="POST" novalidate>
+          <form id="review-form" class="form" action="/reviews/spot/{{spot._id}}" method="POST" data-spot-id="{{spot._id}}" novalidate>
             <div class="form-row four">
-              <div><label for="quietness">Quietness (1-5)</label><input id="quietness" name="quietness" type="number" min="1" max="5" required></div>
-              <div><label for="seating">Seating (1-5)</label><input id="seating" name="seating" type="number" min="1" max="5" required></div>
-              <div><label for="outlets">Outlets (1-5)</label><input id="outlets" name="outlets" type="number" min="1" max="5" required></div>
-              <div><label for="overall">Overall (1-5)</label><input id="overall" name="overall" type="number" min="1" max="5" required></div>
+              <div><label for="quietness">Quietness (1-5)</label><input id="quietness" name="quietness" type="number" min="1" max="5" required aria-describedby="quietness-error"><span class="field-error" id="quietness-error"></span></div>
+              <div><label for="seating">Seating (1-5)</label><input id="seating" name="seating" type="number" min="1" max="5" required aria-describedby="seating-error"><span class="field-error" id="seating-error"></span></div>
+              <div><label for="outlets">Outlets (1-5)</label><input id="outlets" name="outlets" type="number" min="1" max="5" required aria-describedby="outlets-error"><span class="field-error" id="outlets-error"></span></div>
+              <div><label for="overall">Overall (1-5)</label><input id="overall" name="overall" type="number" min="1" max="5" required aria-describedby="overall-error"><span class="field-error" id="overall-error"></span></div>
             </div>
             <label for="review-text">Your review</label>
-            <textarea id="review-text" name="text" rows="4" required maxlength="2000"></textarea>
+            <textarea id="review-text" name="text" rows="4" required maxlength="2000" aria-describedby="review-text-error review-text-count"></textarea>
+            <span class="field-error" id="review-text-error"></span>
+            <span class="muted small" id="review-text-count">0 / 2000</span>
             <p class="form-error" id="review-error" role="alert" aria-live="polite"></p>
             <button type="submit" class="btn">Post review</button>
           </form>
         </details>
-      {{/if}}
+      {{/unless}}
     {{/if}}
 
-    {{#if hasReviews}}
-      <ul class="review-list plain-list">
-        {{#each reviews}}
-          <li class="card review">
-            <p class="review-meta"><strong>{{author.displayName}}</strong> <span class="muted small">{{formatDateTime createdAt}}{{#if edited}} (edited {{formatDateTime updatedAt}}){{/if}}</span></p>
-            <p class="review-scores small">Overall {{ratings.overall}} &middot; Quiet {{ratings.quietness}} &middot; Seating {{ratings.seating}} &middot; Outlets {{ratings.outlets}}</p>
-            <p>{{text}}</p>
-            <p class="small">
-              {{#if (eq userId ../viewerId)}}
-                <a href="/reviews/{{_id}}/edit">Edit</a> &middot;
-                <form action="/reviews/{{_id}}/delete" method="POST" class="inline" data-confirm="Delete your review?"><button type="submit" class="link-btn">Delete</button></form>
+    <form class="review-sort{{#unless hasReviews}} hidden{{/unless}}" action="/spots/{{spot._id}}#reviews" method="GET">
+      <label for="reviewSort">Sort reviews</label>
+      <select id="reviewSort" name="reviewSort">
+        {{#each reviewSortOptions}}<option value="{{value}}" {{selected value ../reviewSort}}>{{label}}</option>{{/each}}
+      </select>
+      <button type="submit" class="btn btn-small btn-secondary">Sort</button>
+    </form>
+
+    <ul id="review-list" class="review-list plain-list">
+      {{#each reviews}}
+        <li class="card review" data-review-id="{{_id}}">
+          <p class="review-meta"><strong>{{author.displayName}}</strong> <span class="muted small">{{formatDateTime createdAt}}{{#if edited}} (edited {{formatDateTime updatedAt}}){{/if}}</span></p>
+          <p class="review-scores small">Overall {{ratings.overall}} &middot; Quiet {{ratings.quietness}} &middot; Seating {{ratings.seating}} &middot; Outlets {{ratings.outlets}}</p>
+          <p>{{text}}</p>
+          <p class="small">
+            {{#if (eq userId ../viewerId)}}
+              <span class="muted"><span class="helpful-count">{{helpfulCount}}</span> found this helpful</span> &middot;
+              <a href="/reviews/{{_id}}/edit">Edit</a> &middot;
+              <form action="/reviews/{{_id}}/delete" method="POST" class="inline" data-confirm="Delete your review?"><button type="submit" class="link-btn">Delete</button></form>
+            {{else}}
+              {{#if ../user}}
+                <button type="button" class="link-btn helpful-btn" data-review-id="{{_id}}" aria-pressed="{{#if viewerFoundHelpful}}true{{else}}false{{/if}}">Helpful (<span class="helpful-count">{{helpfulCount}}</span>)</button> &middot;
               {{else}}
-                {{#if ../isAdmin}}<form action="/reviews/{{_id}}/delete" method="POST" class="inline" data-confirm="Delete this review?"><button type="submit" class="link-btn">Delete (admin)</button></form> &middot;{{/if}}
-                {{#if ../user}}<a href="/report?type=review&amp;id={{_id}}">Report</a>{{/if}}
+                <span class="muted"><span class="helpful-count">{{helpfulCount}}</span> found this helpful</span>
               {{/if}}
-            </p>
-          </li>
-        {{/each}}
-      </ul>
-    {{else}}
-      <p class="muted">No reviews yet.</p>
-    {{/if}}
+              {{#if ../isAdmin}}<form action="/reviews/{{_id}}/delete" method="POST" class="inline" data-confirm="Delete this review?"><button type="submit" class="link-btn">Delete (admin)</button></form> &middot;{{/if}}
+              {{#if ../user}}<a href="/report?type=review&amp;id={{_id}}">Report</a>{{/if}}
+            {{/if}}
+          </p>
+        </li>
+      {{/each}}
+      {{#unless hasReviews}}<li class="muted" id="no-reviews">No reviews yet.</li>{{/unless}}
+    </ul>
   </section>
 
   <section id="comments" aria-labelledby="comments-heading">
@@ -202,3 +225,4 @@
   </section>
 </article>
 <script src="/public/js/spotDetail.js"></script>
+<script src="/public/js/reviews.js"></script>

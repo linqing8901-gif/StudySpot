@@ -203,14 +203,17 @@ export const getSpotsByIds = async (ids) => {
 };
 
 // Everything the detail page needs in one call.
-export const getSpotDetails = async (spotId, viewerId = null) => {
+// reviewSort: newest | highest | lowest | helpful (see data/reviews.js)
+// Unknown sort values fall back to newest instead of showing an error page.
+export const getSpotDetails = async (spotId, viewerId = null, reviewSort = 'newest') => {
+  if (!reviewData.REVIEW_SORTS.includes(reviewSort)) reviewSort = 'newest';
   const spot = await getSpotById(spotId);
   const [ratings, crowdStatus, crowdHistory, reviewList, threads, activeNotices, isFavorite, viewerReview] =
     await Promise.all([
       reviewData.getRatingSummary(spot._id),
       checkInData.getCurrentStatus(spot._id),
       checkInData.getHistoryBySpot(spot._id, 10),
-      reviewData.getReviewsBySpot(spot._id),
+      reviewData.getReviewsBySpot(spot._id, reviewSort),
       commentData.getThreadsBySpot(spot._id),
       noticeData.getActiveNoticesBySpot(spot._id),
       userData.isFavorite(viewerId, spot._id),
@@ -231,7 +234,10 @@ export const getSpotDetails = async (spotId, viewerId = null) => {
     item.author = authors[item.userId] || {displayName: 'Unknown user', username: ''};
     return item;
   };
-  reviewList.forEach(attach);
+  reviewList.forEach((r) => {
+    attach(r);
+    r.viewerFoundHelpful = !!viewerId && r.helpfulBy.includes(viewerId);
+  });
   threads.forEach((t) => {
     attach(t);
     t.replies.forEach(attach);
@@ -249,7 +255,8 @@ export const getSpotDetails = async (spotId, viewerId = null) => {
     threads,
     activeNotices,
     isFavorite,
-    viewerReview
+    viewerReview,
+    reviewSort
   };
 };
 
