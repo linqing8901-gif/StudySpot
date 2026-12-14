@@ -179,7 +179,7 @@
   });
 
 
-  //Using the same editor for existing posts and ones added via ajax
+  //EDIT COMMENTS AND REPLIES
   function renderEditForm(commentId, text) {
     var id = 'edit-' + commentId;
     var $form = $('<form>').addClass('form edit-form');
@@ -247,6 +247,66 @@
         closeEditor();
         $('#comment-status').text('Changes saved.');
       });
+    });
+  });
+
+  //TEMPORARY NOTICES
+  function renderNotice(res){
+    var notice = res.notice;
+    var $li = $('<li>').addClass('notice notice-' + notice.type);
+    $li.append($('<strong>').text(notice.typeLabel + ': '));
+    $li.append($('<span>').text(notice.text));
+    $li.append($('<span>').addClass('muted small').text(' - ' + res.author + ', until ' + res.endsAtLabel + ' '));
+    $li.append(
+      $('<form>')
+        .attr({action: '/notices/' + notice._id + '/delete', method: 'POST'})
+        .addClass('inline')
+        .append($('<button>').attr('type', 'submit').addClass('link-btn').text('Remove'))
+    );
+    return $li;
+  }
+
+  function postNotice($form, done){
+    var V = window.StudySpotValidate;
+    var text = $('#notice-text').val();
+    var $err = $form.find('.form-error');
+    var err = V.text(text, 'Notice text', 1, 300);
+    if (err) return $err.text(err);
+
+    var end = new Date($('#endsAt').val());
+    var duration = end.getTime() - Date.now();
+    if(isNan(duration) || duration <= 0 || duration > (14*24*60*60*1000)){
+      return $err.text('Choose a future time within the next 14 days.');
+    }
+
+    $err.text('');
+    $form.find('button').prop('disabled', true);
+    $.ajax({
+      url: $form.attr('action') + '/ajax',
+      method: 'POST',
+      contentType: 'application/json',
+      data: JSON.stringify({type: $('#type').val(), text: text, endsAt: end.toISOString()})
+    })
+    .done(function (res) {
+      done(res);
+    })
+    .fail(function (xhr){
+      $err.text(errorMessage(xhr, 'Could not post the notice.'));
+    })
+    .always(function () {
+      $form.find('button').prop('disabled', false);
+    });
+  }
+
+  $('#notice-form').on('submit', function(e) {
+    e.preventDefault();
+    var $form = $(this);
+    postNotice($form, function (res) {
+      $('#no-notices').remove();
+      $('#active-notices').prepend(renderNotice(res));
+      $form[0].reset();
+      $('#post-notice').prop('open', false).find('summary').trigger('focus');
+      $('#notice-status').text('Notice posted.');
     });
   });
 })(jQuery);
