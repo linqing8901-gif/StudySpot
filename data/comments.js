@@ -44,7 +44,21 @@ export const createComment = async (spotId, userId, text, parentCommentId = null
     }
     if (parent.isDeleted) throw new ValidationError('You cannot reply to a deleted comment');
     // A reply to a reply is attached to the thread's top-level comment (one level only)
-    parentId = parent.parentCommentId ? parent.parentCommentId : parent._id;
+    parentId = parent._id;
+    if(parent.parentCommentId){ //only replies on roots are valid, not deleted comments
+
+      const thread = await commentCollection.findOne({
+        _id: parentCommentId,
+        spotId: parent.spotId,
+        parentCommentId: null,
+        isDeleted: false
+      });
+
+      if(!thread){
+        throw new ValidationError('You cannot reply to a deleted thread');
+        parentId = thread._id;
+      }
+    }
   }
 
   const now = new Date();
@@ -79,7 +93,7 @@ export const getThreadsBySpot = async (spotId) => {
   const byId = {};
   for (const c of all) {
     if (!c.parentCommentId) {
-      const out = {...toOutput(c), replies: []};
+      const out = {...toOutput(c), replies: [], replyCount: 0}; //adding reply count to ensure this is updated throughout
       byId[out._id] = out;
       topLevel.push(out);
     }
@@ -87,7 +101,10 @@ export const getThreadsBySpot = async (spotId) => {
   for (const c of all) {
     if (c.parentCommentId) {
       const parent = byId[c.parentCommentId.toString()];
-      if (parent) parent.replies.push(toOutput(c));
+      if (parent){
+        parent.replies.push(toOutput(c));
+        if(!c.isDeleted) parent.replyCount++;
+      }
     }
   }
   // Hide deleted top-level comments that have no replies (nothing left to show)
@@ -115,7 +132,9 @@ export const updateComment = async (commentId, userId, text) => {
   if (existing.userId.toString() !== userId) throw new ForbiddenError('You can only edit your own comments');
   if (existing.isDeleted) throw new ValidationError('A deleted comment cannot be edited');
 
-  await commentCollection.updateOne({_id: existing._id}, {$set: {text, updatedAt: new Date()}});
+  //adding check that isdeleted is false, just in case
+  const result = await commentCollection.updateOne({_id: existing._id, isDeleted: false}, {$set: {text, updatedAt: new Date()}});
+  if(!result.matchedCount) throw new ValidationError('This comment was deleted');
   return toOutput(await commentCollection.findOne({_id: existing._id}));
 };
 
