@@ -1,10 +1,10 @@
 // Seed script: drops the studySpot database and fills it with demo data.
 // Run with:  npm run seed
 //
-// NOTE FOR THE TEAM: the study spaces below are a starting list written from
-// general knowledge of the Stevens campus. Floors, room names and facilities
-// MUST be verified in person before the final submission. Anything we could
-// not verify is left as "unknown" / null on purpose.
+// NOTE FOR THE TEAM: the three Williams Library entries were verified on site
+// (Dec 2026, see Site Verification/). The remaining spaces are a starting list
+// written from general knowledge of the Stevens campus; anything we could not
+// verify is left as "unknown" / null on purpose.
 
 import {dbConnection, closeConnection} from '../config/mongoConnection.js';
 import {userData, spotData, reviewData, commentData} from '../data/index.js';
@@ -30,28 +30,40 @@ console.log('Users created. All seeded accounts use the password:', PASSWORD);
 // ---------- study spaces (TO BE VERIFIED BY THE TEAM) ----------
 const spotSeeds = [
   {
-    name: 'Williams Library Third Floor',
+    name: 'Williams Library Main Floor',
     building: 'Samuel C. Williams Library',
-    roomOrArea: 'Third floor',
-    description: 'Silent study floor for individual work. Carrels and tables; conversation is not allowed. Best for focused, distraction-free sessions.',
-    studyTypes: ['individual'],
-    noiseLevel: 'quiet',
+    roomOrArea: 'Main floor (entrance level)',
+    description: 'Open seating near the circulation desk and computer stations, about 80 seats. Low conversation is tolerated, so it suits light group work or breaks between classes. Outlets at most tables. Finals-week hours (Dec 2026): Mon-Thu 8am-2am, Fri 8am-10pm, Sat 10am-10pm, Sun 12pm-2am; check library.stevens.edu for current hours.',
+    studyTypes: ['individual', 'group'],
+    noiseLevel: 'moderate',
+    outletAvailability: 'many',
+    wifi: 'true',
+    wheelchairAccessible: 'true',
+    whiteboard: 'false'
+  },
+  {
+    name: 'Williams Library Second Floor',
+    building: 'Samuel C. Williams Library',
+    roomOrArea: 'Second floor',
+    description: 'Mixed tables and carrels, about 40 seats. Quieter than the main floor but low conversation is allowed. Outlets only along the walls. Finals-week hours (Dec 2026): Mon-Thu 8am-2am, Fri 8am-10pm, Sat 10am-10pm, Sun 12pm-2am; check library.stevens.edu for current hours.',
+    studyTypes: ['individual', 'group'],
+    noiseLevel: 'moderate',
     outletAvailability: 'limited',
     wifi: 'true',
     wheelchairAccessible: 'true',
     whiteboard: 'false'
   },
   {
-    name: 'Williams Library Main Floor',
+    name: 'Williams Library Third Floor',
     building: 'Samuel C. Williams Library',
-    roomOrArea: 'Main floor (entrance level)',
-    description: 'Open seating near the circulation desk and computer stations. Low conversation is tolerated, so it suits light group work or breaks between classes.',
-    studyTypes: ['individual', 'group'],
-    noiseLevel: 'moderate',
-    outletAvailability: 'many',
+    roomOrArea: 'Third floor (silent study)',
+    description: 'Silent study floor for individual work, about 40 seats. Carrels and tables; conversation is not allowed. Outlets only along the walls. Best for focused, distraction-free sessions. Finals-week hours (Dec 2026): Mon-Thu 8am-2am, Fri 8am-10pm, Sat 10am-10pm, Sun 12pm-2am; check library.stevens.edu for current hours.',
+    studyTypes: ['individual'],
+    noiseLevel: 'quiet',
+    outletAvailability: 'limited',
     wifi: 'true',
     wheelchairAccessible: 'true',
-    whiteboard: ''
+    whiteboard: 'false'
   },
   {
     name: 'Library Group Study Rooms',
@@ -224,8 +236,8 @@ for (let i = 0; i < spots.length; i++) {
 console.log(`${reviewCount} reviews created.`);
 
 // ---------- comments and replies ----------
-const q1 = await commentData.createComment(spots[0]._id, sam._id, 'Is group work allowed on this floor?');
-await commentData.createComment(spots[0]._id, lin._id, 'No, the third floor is silent study only. Try the group rooms downstairs.', q1._id);
+const q1 = await commentData.createComment(spots[2]._id, sam._id, 'Is group work allowed on this floor?');
+await commentData.createComment(spots[2]._id, lin._id, 'No, the third floor is silent study only. Try the group rooms or the main floor.', q1._id);
 const q2 = await commentData.createComment(spots[3]._id, james._id, 'Does anyone know if the atrium is open on weekends?');
 await commentData.createComment(spots[3]._id, alyssa._id, 'It was open last Saturday morning, but it closed earlier than on weekdays.', q2._id);
 const q3 = await commentData.createComment(spots[8]._id, yifei._id, 'Are the outlets on the tables working? Half of them seemed dead last week.');
