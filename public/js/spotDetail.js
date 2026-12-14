@@ -83,13 +83,14 @@
         .addClass('review-meta')
         .append($('<strong>').text(c.author.displayName))
         .append(' ')
-        .append($('<span>').addClass('muted small').text(c.createdAtLabel))
+        .append($('<span>').addClass('muted small').text(c.createdAtLabel)
+        .append($('<span>').addClass('edit-time')))
     );
-    $li.append($('<p>').text(c.text));
+    $li.append($('<p>').addClass('comment-text').text(c.text));
 
     // Edit / Delete links (it is the viewer's own comment, since they just posted it)
-    var $actions = $('<p>').addClass('small');
-    $actions.append($('<a>').attr('href', '/comments/' + c._id + '/edit').text('Edit'));
+    var $actions = $('<div>').addClass('small');
+    $actions.append($('<a>').addClass('edit-comment').attr('href', '/comments/' + c._id + '/edit').text('Edit'));
     $actions.append(' · ');
     $actions.append(
       $('<form>')
@@ -101,15 +102,16 @@
     if (!isReply) {
       $actions.append(' · ');
       $actions.append(
-        $('<button>').attr({type: 'button', 'data-parent-id': c._id}).addClass('link-btn reply-toggle').text('Reply')
+        $('<button>').attr({type: 'button', 'data-parent-id': c._id, 'aria-expanded': 'false', 'aria-controls': 'reply-form-' + c._id}).addClass('link-btn reply-toggle').text('Reply')
       );
     }
     $li.append($actions);
 
     if (!isReply) {
+      $li.append($('<p>').addClass('muted small reply-count').text('0 replies'));
       $li.append($('<ul>').addClass('plain-list replies'));
       // Hidden reply form, same markup as the server-rendered one
-      var $form = $('<form>').addClass('reply-form hidden').attr({'data-spot-id': spotId, 'data-parent-id': c._id});
+      var $form = $('<form>').attr('id', 'reply-form-' + c._id).addClass('form reply-form hidden').attr({'data-spot-id': spotId, 'data-parent-id': c._id});
       $form.append($('<label>').attr('for', 'reply-' + c._id).addClass('visually-hidden').text('Your reply'));
       $form.append(
         $('<textarea>').attr({id: 'reply-' + c._id, name: 'text', rows: 2, required: true, maxlength: 1000, placeholder: 'Write a reply'})
@@ -145,7 +147,8 @@
     var $form = $(this);
     postComment($('#comment-text').val(), null, $('#comment-error'), function (c) {
       $('#no-threads').remove();
-      $('#thread-list').prepend(renderComment(c, false));
+      $('#thread-list').append(renderComment(c, false));
+      $('#comment-status').text('Comment posted.');
       $form[0].reset();
     });
   });
@@ -154,6 +157,7 @@
     var parentId = $(this).attr('data-parent-id');
     var $replyForm = $('.reply-form[data-parent-id="' + parentId + '"]');
     $replyForm.toggleClass('hidden');
+    $(this).attr('aria-expanded', !$replyForm.hasClass('hidden'));
     if (!$replyForm.hasClass('hidden')) $replyForm.find('textarea').trigger('focus');
   });
 
@@ -163,9 +167,86 @@
     var parentId = $form.attr('data-parent-id');
     var $err = $form.find('.form-error');
     postComment($form.find('textarea').val(), parentId, $err, function (c) {
-      $('li[data-comment-id="' + parentId + '"] > ul.replies').append(renderComment(c, true));
+      const thread = $form.closest('.comment');
+      thread.children('.replies').append(renderComment(c, true));
+      const count = thread.find('.reply > .comment-text').length;
+      thread.children('.reply-count').text(count + (count === 1 ? ' reply' : ' replies'));
+      thread.find('.reply-toggle').attr('aria-expanded', 'false').trigger('focus');
+      $('#comment-status').text('Reply posted.')
       $form[0].reset();
       $form.addClass('hidden');
+    });
+  });
+
+
+  //Using the same editor for existing posts and ones added via ajax
+  function renderEditForm(commentId, text) {
+    var id = 'edit-' + commentId;
+    var $form = $('<form>').addClass('form edit-form');
+    $form.append($('<label>').attr('for', id).text('Edit comment'));
+    $form.append(
+      $('<textarea>')
+      .attr({id: id, rows: 3, required: true, maxlength: 1000})
+      .val(text)
+    );
+    $form.append($('<p>').addClass('form-error').attr('role', 'alert'));
+    $form.append($('<button>').attr('type', 'submit').addClass('btn').text('Save changes'));
+    $form.append($('<button>').attr('type', 'button').addClass('btn btn-secondary').text('Cancel'));
+    return $form;
+  }
+
+  function editComment($form, url, done) {
+    var V = window.StudySpotValidate;
+    var text = $form.find('textarea').val();
+    var $err = $form.find('.form-error');
+    var err = V.text(text, 'Comment', 1, 1000);
+    if(err) return $err.text(err);
+    $err.text('');
+
+    $form.find('button').prop('disabled', true);
+    $.ajax({
+      url: url + '/ajax',
+      method: 'POST',
+      contentType: 'application/json',
+      data: JSON.stringify({text: text})
+    })
+    .done(function(res) {
+      done(res);
+    })
+    .fail(function (xhr) {
+      $err.text(errorMessage(xhr, 'Could not save changes.'));
+      $form.find('button').prop('disabled', false);
+    });
+  }
+
+  $('#thread-list').on('click', '.edit-comment', function (e) {
+    e.preventDefault();
+    var $link = $(this);
+    var $li = $link.closest('li');
+    var $original = $li.children('.comment-text');
+    var $actions = $link.parent();
+    var $form = renderEditForm($li.attr('data-comment-id'), $original.text());
+
+    $actions.hide();
+    $original.hide().after($form);
+    $form.find('textarea').trigger('focus');
+
+    function closeEditor(){
+      $form.remove();
+      $original.show();
+      $actions.show();
+      $link.trigger('focus');
+    }
+
+    $form.find('button[type="button"]').on('click', closeEditor);
+    $form.on('submit', function (e) {
+      e.preventDefault();
+      editComment($form, $link.attr('href'), function (res){
+        $original.text(res.text);
+        $li.children('.review-meta').find('.edit-time').text(' (edited ' + res.updatedAtLabel + ')');
+        closeEditor();
+        $('#comment-status').text('Changes saved.');
+      });
     });
   });
 })(jQuery);
