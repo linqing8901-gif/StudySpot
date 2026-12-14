@@ -1,9 +1,9 @@
 // Study spaces: directory, details, submit, edit, delete, trends.
 import {Router} from 'express';
-import {spotData} from '../data/index.js';
+import {spotData, noticeData} from '../data/index.js';
 import {requireAuthentication} from '../middleware.js';
 import {statusFor, messageFor, renderError, spotFieldsFromBody, spotFormFromFields} from './routeHelpers.js';
-import {STUDY_TYPES, NOISE_LEVELS, OUTLET_OPTIONS, SORT_OPTIONS} from '../helpers.js';
+import {STUDY_TYPES, NOISE_LEVELS, OUTLET_OPTIONS, SORT_OPTIONS, NOTICE_TYPES} from '../helpers.js';
 
 const router = Router();
 
@@ -89,6 +89,8 @@ router.get('/:id', async (req, res) => {
       ],
       hasThreads: details.threads.length > 0,
       hasHistory: details.crowdHistory.length > 0,
+      noticeTypes: NOTICE_TYPES,
+      expiredNotices: viewerId ? await noticeData.getExpiredNoticesByAuthor(details.spot._id, viewerId) : [],
       hasNotices: details.activeNotices.length > 0,
       viewerId
     });
