@@ -2,7 +2,7 @@
 import {Router} from 'express';
 import {spotData} from '../data/index.js';
 import {requireAuthentication} from '../middleware.js';
-import {statusFor, messageFor, renderError, spotFieldsFromBody, spotFormFromFields} from './routeHelpers.js';
+import {statusFor, messageFor, renderError, spotFieldsFromBody, spotFormFromFields, markFavorites} from './routeHelpers.js';
 import {STUDY_TYPES, NOISE_LEVELS, OUTLET_OPTIONS, SORT_OPTIONS} from '../helpers.js';
 
 const router = Router();
@@ -27,7 +27,7 @@ router.get('/', async (req, res) => {
     sort: req.query.sort || 'name'
   };
   try {
-    const spots = await spotData.searchSpots(filters);
+    const spots = await markFavorites(req, await spotData.searchSpots(filters));
     res.render('spots/directory', {
       title: 'Study Spaces',
       spots,

@@ -2,7 +2,7 @@
 import {Router} from 'express';
 import {userData, spotData, reviewData, commentData, checkInData} from '../data/index.js';
 import {requireAuthentication, requireAuthenticationJson} from '../middleware.js';
-import {renderError, jsonError} from './routeHelpers.js';
+import {renderError, jsonError, markFavorites} from './routeHelpers.js';
 
 const router = Router();
 
@@ -47,6 +47,7 @@ router.get('/favorites', requireAuthentication, async (req, res) => {
     const ids = await userData.getFavoriteSpotIds(req.session.user._id);
     const spots = ids.length ? await spotData.getSpotsByIds(ids) : [];
     spots.sort((a, b) => a.name.localeCompare(b.name));
+    await markFavorites(req, spots);
     res.render('account/favorites', {title: 'My favorites', spots, hasSpots: spots.length > 0});
   } catch (e) {
     renderError(res, e);
