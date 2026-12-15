@@ -173,3 +173,30 @@ export const removeSpotFromAllFavorites = async (spotId) => {
     {$pull: {favoriteSpotIds: new ObjectId(spotId)}}
   );
 };
+
+//Changing the user's password
+export const changePassword = async (userId, currentPassword, newPassword) => {
+  userId = checkId(userId, 'User ID');
+  currentPassword = checkLoginPassword(currentPassword);
+  newPassword = checkPassword(newPassword);
+
+  const userCollection = await users();
+  const user = await userCollection.findOne({_id: new ObjectId(userId)});
+  if (!user){
+    throw new NotFoundError('User not found');
+  }
+
+  const ok = await bcrypt.compare(currentPassword, user.hashedPassword);
+  if (!ok){
+    throw new ValidationError('Your current password is incorrect');
+  }
+  if (currentPassword === newPassword) {
+    throw new ValidationError('The new password must be different');
+  }
+
+  await userCollection.updateOne(
+    {_id: user._id},
+    {$set: {hashedPassword: await bcrypt.hash(newPassword, SALT_ROUNDS), updatedAt: new Date()}}
+  );
+  return {changed: true};
+};

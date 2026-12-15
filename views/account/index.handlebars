@@ -5,6 +5,21 @@
   <p><a href="/account/favorites">{{favoriteCount}} saved space{{#if (ne favoriteCount 1)}}s{{/if}}</a> &middot; <a href="/spots/new">Submit a study space</a></p>
 </section>
 
+<section aria-labelledby="password-heading">
+  <h2 id="password-heading">Change password</h2>
+  <form id="password-form" class="form" action="/account/password" method="POST">
+    <label for="currentPassword">Current password</label>
+    <input id="currentPassword" name="currentPassword" type="password" autocomplete="current-password" required>
+    <label for="newPassword">New password</label>
+    <input id="newPassword" name="newPassword" type="password" autocomplete="new-password" required>
+    <label for="confirmPassword">Confirm new password</label>
+    <input id="confirmPassword" name="confirmPassword" type="password" autocomplete="new-password" required>
+    <p id="password-error" class="form-error" role="alert"></p>
+    <p id="password-success" aria-live="polite"></p>
+    <button type="submit" class="btn">Update password</button>
+  </form>
+</section>
+
 <section aria-labelledby="my-spots">
   <h2 id="my-spots">Spaces I submitted</h2>
   {{#if hasSpots}}

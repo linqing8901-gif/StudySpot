@@ -206,6 +206,8 @@ th, td { border: 1px solid var(--line); padding: .45rem .6rem; text-align: left;
 thead th { background: #eef1f5; }
 caption { caption-side: top; text-align: left; font-weight: 600; padding: .4rem 0; }
 .compare-table th[scope="row"] { width: 200px; background: #fafbfc; }
+.compare-table td.best { background: #e6f4ea; }
+.best-tag { font-size: .8rem; font-weight: 600; color: #1e6b34; white-space: nowrap; }
 .trend-table th, .trend-table td { text-align: center; padding: .3rem .25rem; font-size: .85rem; }
 .trend-table th[scope="row"] { text-align: left; }
 .trend-low { background: #dcedc8; }

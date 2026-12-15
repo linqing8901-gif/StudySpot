@@ -1,4 +1,5 @@
 // Small helpers shared by every route file.
+import {userData} from '../data/index.js';
 
 // Maps our error classes to HTTP status codes.
 export const statusFor = (e) => {
@@ -66,3 +67,11 @@ export const spotFieldsFromBody = (body) => ({
   wheelchairAccessible: body.wheelchairAccessible,
   whiteboard: body.whiteboard
 });
+
+// Sets spot.isFavorite on each spot for the logged-in user (for card use)
+export const markFavorites = async (req, spots) => {
+  if (!req.session.user) return spots;
+  const ids = new Set(await userData.getFavoriteSpotIds(req.session.user._id));
+  for (const s of spots) s.isFavorite = ids.has(s._id);
+  return spots;
+};
