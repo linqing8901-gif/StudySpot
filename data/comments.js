@@ -43,21 +43,19 @@ export const createComment = async (spotId, userId, text, parentCommentId = null
       throw new ValidationError('Replies must be on the same study space as the parent comment');
     }
     if (parent.isDeleted) throw new ValidationError('You cannot reply to a deleted comment');
-    // A reply to a reply is attached to the thread's top-level comment (one level only)
+    // A reply to a reply is attached to the thread's top-level comment (one level only).
+    // That top-level comment must still exist and not be deleted.
     parentId = parent._id;
-    if(parent.parentCommentId){ //only replies on roots are valid, not deleted comments
-
+    if (parent.parentCommentId) {
       const thread = await commentCollection.findOne({
-        _id: parentCommentId,
+        _id: parent.parentCommentId,
         spotId: parent.spotId,
-        parentCommentId: null,
-        isDeleted: false
+        parentCommentId: null
       });
-
-      if(!thread){
+      if (!thread || thread.isDeleted) {
         throw new ValidationError('You cannot reply to a deleted thread');
-        parentId = thread._id;
       }
+      parentId = thread._id;
     }
   }
 

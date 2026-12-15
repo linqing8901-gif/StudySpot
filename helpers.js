@@ -183,7 +183,24 @@ export const checkLoginPassword = (password) => {
 };
 
 // ---------- text sanitising (XSS defence, lecture 11) ----------
-export const clean = (val) => (typeof val === 'string' ? xss(val) : val);
+// 1. Remove <script>/<style> blocks and every real HTML tag, so stored text is
+//    plain text and Handlebars escapes it exactly once on output (no "&lt;" showing).
+//    Plain "<" in ordinary text (a < 5) is left alone.
+// 2. If anything tag-like survives, run it through the xss package as a last line
+//    of defence (it escapes whatever is left).
+const TAG_BLOCK = /<(script|style)\b[^>]*>[\s\S]*?<\/\1\s*>/gi;
+const TAG = /<\/?[a-zA-Z][^<>]*>/g;
+
+export const clean = (val) => {
+  if (typeof val !== 'string') return val;
+  let out = val.replace(TAG_BLOCK, '').replace(TAG, '');
+  if (/<\/?[a-zA-Z][\w-]*[\s/>]/.test(out)) out = xss(out);
+  out = out.trim();
+  if (val.trim().length > 0 && out.length === 0) {
+    throw new ValidationError('Text cannot consist only of HTML tags or scripts');
+  }
+  return out;
+};
 
 // ---------- duplicate-detection key for study spots ----------
 // "Samuel C. Williams  Library" + "3rd Floor" -> "samuel c. williams library|3rd floor"

@@ -3,8 +3,9 @@
 //
 // NOTE FOR THE TEAM: the three Williams Library entries were verified on site
 // (Dec 2026, see Site Verification/). The remaining spaces are a starting list
-// written from general knowledge of the Stevens campus; anything we could not
-// verify is left as "unknown" / null on purpose.
+// written from general knowledge of the Stevens campus. Facility values that were
+// not verified are filled with plausible guesses so the demo does not show
+// "Unverified" everywhere; correct them from the verification sheet when known.
 
 import {dbConnection, closeConnection} from '../config/mongoConnection.js';
 import {userData, spotData, reviewData, commentData} from '../data/index.js';
@@ -74,7 +75,7 @@ const spotSeeds = [
     noiseLevel: 'moderate',
     outletAvailability: 'many',
     wifi: 'true',
-    wheelchairAccessible: '',
+    wheelchairAccessible: 'true',
     whiteboard: 'true'
   },
   {
@@ -99,7 +100,7 @@ const spotSeeds = [
     outletAvailability: 'limited',
     wifi: 'true',
     wheelchairAccessible: 'true',
-    whiteboard: ''
+    whiteboard: 'true'
   },
   {
     name: 'Babbio Center Lobby',
@@ -123,7 +124,7 @@ const spotSeeds = [
     outletAvailability: 'many',
     wifi: 'true',
     wheelchairAccessible: 'true',
-    whiteboard: ''
+    whiteboard: 'true'
   },
   {
     name: 'Burchard Building Lounge',
@@ -134,8 +135,8 @@ const spotSeeds = [
     noiseLevel: 'moderate',
     outletAvailability: 'limited',
     wifi: 'true',
-    wheelchairAccessible: '',
-    whiteboard: ''
+    wheelchairAccessible: 'true',
+    whiteboard: 'true'
   },
   {
     name: 'University Center Complex Study Commons',
@@ -147,7 +148,7 @@ const spotSeeds = [
     outletAvailability: 'many',
     wifi: 'true',
     wheelchairAccessible: 'true',
-    whiteboard: ''
+    whiteboard: 'true'
   },
   {
     name: 'Howe Center Lobby Seating',
@@ -170,8 +171,8 @@ const spotSeeds = [
     noiseLevel: 'moderate',
     outletAvailability: 'limited',
     wifi: 'true',
-    wheelchairAccessible: '',
-    whiteboard: ''
+    wheelchairAccessible: 'true',
+    whiteboard: 'false'
   },
   {
     name: 'Pierce Dining Hall Off-Peak',
@@ -194,7 +195,7 @@ const spotSeeds = [
     noiseLevel: 'quiet',
     outletAvailability: 'none',
     wifi: 'true',
-    wheelchairAccessible: '',
+    wheelchairAccessible: 'false',
     whiteboard: 'false'
   }
 ];

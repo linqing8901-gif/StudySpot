@@ -5,6 +5,11 @@
     if (!window.confirm($(this).attr('data-confirm'))) e.preventDefault();
   });
 
+  // "Show password" checkboxes: <input type="checkbox" class="show-password" data-targets="#a,#b">
+  $(document).on('change', '.show-password', function () {
+    $($(this).attr('data-targets')).attr('type', this.checked ? 'text' : 'password');
+  });
+
   // ---------- shared validation helpers (mirror helpers.js on the server) ----------
   window.StudySpotValidate = {
     name: function (v, label) {
