@@ -1,5 +1,5 @@
 // Comments and replies. Posting is AJAX (jQuery) so the thread updates without a reload;
-// edit/delete are plain form posts.
+// inline edits use a separate AJAX route. the standalone form does still redirect though!
 import {Router} from 'express';
 import {commentData, userData} from '../data/index.js';
 import {requireAuthentication, requireAuthenticationJson} from '../middleware.js';
@@ -51,6 +51,16 @@ router
       renderError(res, e, 'Could not update comment');
     }
   });
+
+//sending json to its own dedicated url
+router.post('/:id/edit/ajax', requireAuthenticationJson, async (req, res) => {
+  try {
+    const comment = await commentData.updateComment(req.params.id, req.session.user._id, req.body.text);
+    res.json({text: comment.text, updatedAtLabel: formatDateTime(comment.updatedAt)});
+  } catch (e) {
+    jsonError(res, e)
+  }
+})
 
 router.post('/:id/delete', requireAuthentication, async (req, res) => {
   try {

@@ -1,9 +1,9 @@
 // Extra features: temporary notices, content reports, admin moderation, crowd trends page.
 import {Router} from 'express';
 import {noticeData, reportData, spotData, reviewData, commentData, checkInData, userData, adminData} from '../data/index.js';
-import {requireAuthentication, requireAdmin} from '../middleware.js';
-import {renderError, statusFor, messageFor} from './routeHelpers.js';
-import {NOTICE_TYPES, REPORT_REASONS} from '../helpers.js';
+import {requireAuthentication, requireAuthenticationJson, requireAdmin} from '../middleware.js';
+import {renderError, jsonError, statusFor, messageFor} from './routeHelpers.js';
+import {NOTICE_TYPES, REPORT_REASONS, formatDateTime} from '../helpers.js';
 
 const router = Router();
 
@@ -48,6 +48,16 @@ router
       }
     }
   });
+
+router.post('/spots/:id/notices/new/ajax', requireAuthenticationJson, async (req, res) => {
+  try {
+    const notice = await noticeData.createNotice(req.params.id, req.session.user._id, req.body.type, req.body.text, req.body.endsAt);
+    const author = req.session.user.firstName + ' ' + req.session.user.lastName;
+    res.json({notice, author, endsAtLabel: formatDateTime(notice.endsAt)});
+  }catch(e){
+    jsonError(res, e);
+  }
+});
 
 router.post('/notices/:id/delete', requireAuthentication, async (req, res) => {
   try {

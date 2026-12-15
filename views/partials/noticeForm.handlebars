@@ -1,0 +1,26 @@
+
+<form id="notice-form" class="form" action="/spots/{{spot._id}}/notices/new" method="POST">
+    <label for="type">Type</label>
+    <select id="type" name="type" required>
+        <option value="">Select a notice type</option>
+        {{#each noticeTypes}}
+            <option value="{{this}}" {{selected this ../form.type}}>
+                {{capitalize this}}
+            </option>
+        {{/each}}
+    </select>
+    <label for="notice-text">
+        What is going on? <span class="muted small">(up to 300 characters)</span>
+    </label>
+    <textarea id="notice-text" name="text" rows="3" required maxlength="300">
+        {{form.text}}
+    </textarea>
+    <label for="endsAt">
+        Notice ends at: <span class="muted small"></span>(up to 14 days from now)
+    </label>
+    <input id="endsAt" name="endsAt" type="datetime-local" required value="{{form.endsAt}}">
+
+    <p class="form-error" role="alert"></p>
+    <button type = "submit" class="btn">Post Notice</button>
+    {{#unless inlineNotice}}<a class="btn-secondary" href="/spots/{{spot._id}}">Cancel</a>{{/unless}}
+</form>

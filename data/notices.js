@@ -1,5 +1,5 @@
 // Extra feature: temporary notices (maintenance, closure, unusual noise).
-// A notice is active until its endsAt time; expired ones are kept but hidden.
+// A notice is active until its endsAt time; expired ones are kept but hidden to everyone but the author.
 import {ObjectId} from 'mongodb';
 import {notices, studySpots} from '../config/mongoCollections.js';
 import {
@@ -74,6 +74,19 @@ export const getActiveNoticesBySpot = async (spotId) => {
     .sort({createdAt: -1})
     .toArray();
   return list.map((n) => toOutput(n, now));
+};
+
+export const getExpiredNoticesByAuthor = async (spotId, userId) => {
+  spotId = checkId(spotId, 'Study space ID');
+  userId = checkId(userId, 'User ID');
+
+  const noticeCollection = await notices();
+  const now = new Date();
+  const list = await noticeCollection
+    .find({spotId: new ObjectId(spotId), userId: new ObjectId(userId), endsAt: {$lte: now}})
+    .sort({endsAt: -1})
+    .toArray();
+  return list.map((n) => toOutput(n,now));
 };
 
 // {spotIdString: count of active notices}
