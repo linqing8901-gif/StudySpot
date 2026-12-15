@@ -33,7 +33,7 @@
             <strong>{{typeLabel}}:</strong> {{text}}
             <span class="muted small">&mdash; {{author.displayName}}, until {{formatDateTime endsAt}}</span>
             {{#if (or (eq userId ../viewerId) ../isAdmin)}}
-              <form action="/notices/{{_id}}/delete" method="POST" class="inline"><button type="submit" class="link-btn">Remove</button></form>
+              <form action="/notices/{{_id}}/delete" method="POST" class="inline" data-confirm="Remove this notice?"><button type="submit" class="link-btn">Remove</button></form>
             {{/if}}
           </li>
         {{/each}}
@@ -52,7 +52,7 @@
                 <li class="notice expired-notice">
                   <strong>{{typeLabel}} (expired)</strong> {{text}}
                   <span class="small">Ended {{formatDateTime endsAt}}</span>
-                  <form action="/notices/{{_id}}/delete" method="POST" class ="inline">
+                  <form action="/notices/{{_id}}/delete" method="POST" class ="inline" data-confirm="Remove this notice?">
                     <button type="submit" class="link-btn">Remove</button>
                   </form>
                 </li>
@@ -163,14 +163,14 @@
             {{#if (eq userId ../viewerId)}}
               <span class="muted"><span class="helpful-count">{{helpfulCount}}</span> found this helpful</span> &middot;
               <a href="/reviews/{{_id}}/edit">Edit</a> &middot;
-              <form action="/reviews/{{_id}}/delete" method="POST" class="inline" data-confirm="Delete your review?"><button type="submit" class="link-btn">Delete</button></form>
+              <form action="/reviews/{{_id}}/delete" method="POST" class="inline" data-confirm="Delete your review?"><button type="submit" class="link-btn danger">Delete</button></form>
             {{else}}
               {{#if ../user}}
                 <button type="button" class="link-btn helpful-btn" data-review-id="{{_id}}" aria-pressed="{{#if viewerFoundHelpful}}true{{else}}false{{/if}}">Helpful (<span class="helpful-count">{{helpfulCount}}</span>)</button> &middot;
               {{else}}
                 <span class="muted"><span class="helpful-count">{{helpfulCount}}</span> found this helpful</span>
               {{/if}}
-              {{#if ../isAdmin}}<form action="/reviews/{{_id}}/delete" method="POST" class="inline" data-confirm="Delete this review?"><button type="submit" class="link-btn">Delete (admin)</button></form> &middot;{{/if}}
+              {{#if ../isAdmin}}<form action="/reviews/{{_id}}/delete" method="POST" class="inline" data-confirm="Delete this review?"><button type="submit" class="link-btn danger">Delete (admin)</button></form> &middot;{{/if}}
               {{#if ../user}}<a href="/report?type=review&amp;id={{_id}}">Report</a>{{/if}}
             {{/if}}
           </div>
@@ -210,9 +210,9 @@
             <div class="small"></div>
               {{#if (eq userId ../viewerId)}}
                 <a class="edit-comment" href="/comments/{{_id}}/edit">Edit</a> &middot;
-                <form action="/comments/{{_id}}/delete" method="POST" class="inline" data-confirm="Delete your comment?"><button type="submit" class="link-btn">Delete</button></form>
+                <form action="/comments/{{_id}}/delete" method="POST" class="inline" data-confirm="Delete your comment?"><button type="submit" class="link-btn danger">Delete</button></form>
               {{else}}
-                {{#if ../isAdmin}}<form action="/comments/{{_id}}/delete" method="POST" class="inline" data-confirm="Delete this comment?"><button type="submit" class="link-btn">Delete (admin)</button></form> &middot;{{/if}}
+                {{#if ../isAdmin}}<form action="/comments/{{_id}}/delete" method="POST" class="inline" data-confirm="Delete this comment?"><button type="submit" class="link-btn danger">Delete (admin)</button></form> &middot;{{/if}}
                 {{#if ../user}}<a href="/report?type=comment&amp;id={{_id}}">Report</a>{{/if}}
               {{/if}}
               {{#if ../user}} &middot; <button type="button" class="link-btn reply-toggle" aria=expanded="false" aria-controls="reply-form-{{_id}}" data-parent-id="{{_id}}">Reply</button>{{/if}}
@@ -232,7 +232,7 @@
                       <a class="edit-comment" href="/comments/{{_id}}/edit">Edit</a> &middot;
                       <form action="/comments/{{_id}}/delete" method="POST" class="inline" data-confirm="Delete your reply?"><button type="submit" class="link-btn">Delete</button></form>
                     {{else}}
-                      {{#if ../../isAdmin}}<form action="/comments/{{_id}}/delete" method="POST" class="inline" data-confirm="Delete this reply?"><button type="submit" class="link-btn">Delete (admin)</button></form> &middot;{{/if}}
+                      {{#if ../../isAdmin}}<form action="/comments/{{_id}}/delete" method="POST" class="inline" data-confirm="Delete this reply?"><button type="submit" class="link-btn danger">Delete (admin)</button></form> &middot;{{/if}}
                       {{#if ../../user}}<a href="/report?type=comment&amp;id={{_id}}">Report</a>{{/if}}
                     {{/if}}
                   </div>
