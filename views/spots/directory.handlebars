@@ -42,6 +42,7 @@
 </form>
 
 {{#if hasSpots}}
+  <h2 class="visually-hidden">Search results</h2>
   <p class="muted">{{spots.length}} space{{#if (gt spots.length 1)}}s{{/if}} found</p>
   <div class="grid">
     {{#each spots}}{{> spotCard this}}{{/each}}

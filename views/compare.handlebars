@@ -21,7 +21,7 @@
 </form>
 
 {{#if comparing}}
-<div class="table-wrap">
+<div class="table-wrap" tabindex="0" role="region" aria-label="Space comparison">
   <table class="compare-table">
     <caption>Side-by-side comparison</caption>
     <thead><tr><th scope="col">Criteria</th><th scope="col"><a href="/spots/{{left._id}}">{{left.name}}</a></th><th scope="col"><a href="/spots/{{right._id}}">{{right.name}}</a></th></tr></thead>

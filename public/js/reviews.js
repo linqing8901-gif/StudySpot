@@ -48,7 +48,7 @@
         )
     );
     $li.append($('<p>').text(r.text));
-    var $actions = $('<p>').addClass('small');
+    var $actions = $('<div>').addClass('small');
     $actions.append($('<span>').addClass('muted').text('0 found this helpful'));
     $actions.append(' · ');
     $actions.append($('<a>').attr('href', '/reviews/' + r._id + '/edit').text('Edit'));

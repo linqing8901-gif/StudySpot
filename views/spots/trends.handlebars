@@ -11,7 +11,7 @@
   <p class="alert alert-info">Not enough reports yet to show busiest and quietest periods. A time slot needs at least three reports.</p>
 {{/if}}
 
-<div class="table-wrap">
+<div class="table-wrap" tabindex="0" role="region" aria-label="Hourly crowd trends">
   <table class="trend-table">
     <caption>Reported crowd level by weekday and hour (Low = 1, Moderate = 2, Busy = 3)</caption>
     <thead>
@@ -27,8 +27,8 @@
           {{#each cells}}
             <td class="trend-{{level}}" title="{{label}}: {{count}} report(s) - {{low}} low, {{moderate}} moderate, {{busy}} busy">
               {{#if (eq level "none")}}<span class="visually-hidden">No reports</span>&ndash;
-              {{else if (eq level "few")}}<span class="small muted">{{count}}</span>
-              {{else}}<span class="small">{{mean}}</span>{{/if}}
+              {{else if (eq level "few")}}<span class="small muted">{{count}}<span class="visually-hidden"> reports, insufficient data</span></span>
+              {{else}}<span class="small"><span class="visually-hidden">{{label}}, average </span>{{mean}}</span>{{/if}}
             </td>
           {{/each}}
         </tr>

@@ -3,8 +3,9 @@
 <section aria-labelledby="open-heading">
   <h2 id="open-heading">Open reports</h2>
   {{#if hasOpen}}
-    <div class="table-wrap">
+    <div class="table-wrap" tabindex="0" role="region" aria-label="Report details and actions">
     <table>
+      <caption class="visually-hidden">Reported content awaiting review</caption>
       <thead><tr><th scope="col">Submitted</th><th scope="col">Content</th><th scope="col">Reported text</th><th scope="col">Reason</th><th scope="col">Details</th><th scope="col">Reporter</th><th scope="col">Actions</th></tr></thead>
       <tbody>
         {{#each open}}
