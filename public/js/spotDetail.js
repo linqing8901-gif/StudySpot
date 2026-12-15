@@ -220,15 +220,22 @@
   }
 
   $('#thread-list').on('click', '.edit-comment', function (e) {
-    e.preventDefault();
+    
     var $link = $(this);
-    var $li = $link.closest('li');
+    var $li = $link.closest('li[data-comment-id]');
     var $original = $li.children('.comment-text');
     var $actions = $link.parent();
+    if($original.length !== 1) return;
+    if(!$actions.is('div.small, p.small') || $actions.has($original).length){
+      $actions = $link;
+    }
+
     var $form = renderEditForm($li.attr('data-comment-id'), $original.text());
 
+    e.preventDefault();
+    $original.after($form);
+    $original.hide();
     $actions.hide();
-    $original.hide().after($form);
     $form.find('textarea').trigger('focus');
 
     function closeEditor(){
@@ -275,7 +282,7 @@
 
     var end = new Date($('#endsAt').val());
     var duration = end.getTime() - Date.now();
-    if(isNan(duration) || duration <= 0 || duration > (14*24*60*60*1000)){
+    if(isNaN(duration) || duration <= 0 || duration > (14*24*60*60*1000)){
       return $err.text('Choose a future time within the next 14 days.');
     }
 

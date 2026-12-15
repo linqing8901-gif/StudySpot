@@ -108,7 +108,7 @@ export const getThreadsBySpot = async (spotId) => {
     }
   }
   // Hide deleted top-level comments that have no replies (nothing left to show)
-  return topLevel.filter((t) => !(t.isDeleted && t.replies.length === 0));
+  return topLevel.filter((t) => !(t.isDeleted && t.replyCount === 0));
 };
 
 export const getCommentsByUser = async (userId) => {

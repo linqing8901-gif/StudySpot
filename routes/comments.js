@@ -53,7 +53,7 @@ router
   });
 
 //sending json to its own dedicated url
-router.post('/id/edit/ajax', requireAuthenticationJson, async (req, res) => {
+router.post('/:id/edit/ajax', requireAuthenticationJson, async (req, res) => {
   try {
     const comment = await commentData.updateComment(req.params.id, req.session.user._id, req.body.text);
     res.json({text: comment.text, updatedAtLabel: formatDateTime(comment.updatedAt)});
