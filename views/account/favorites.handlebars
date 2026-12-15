@@ -1,5 +1,6 @@
 <h1>My favorites</h1>
 {{#if hasSpots}}
+  <h2 class="visually hidden">Saved spaces</h2>
   <div class="grid" id="favorites-grid">{{#each spots}}{{> spotCard this}}{{/each}}</div>
 {{else}}
   <p>You have not saved any study spaces yet. <a href="/spots">Browse study spaces</a> and use the favorite button on a space's page.</p>

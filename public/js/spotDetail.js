@@ -268,6 +268,7 @@
       $('<form>')
         .attr({action: '/notices/' + notice._id + '/delete', method: 'POST'})
         .addClass('inline')
+        .attr('data-confirm', 'Remove this notice?')
         .append($('<button>').attr('type', 'submit').addClass('link-btn').text('Remove'))
     );
     return $li;

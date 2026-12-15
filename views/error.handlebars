@@ -1,3 +1,9 @@
-<h1>{{#if status}}{{status}} &ndash; {{/if}}{{title}}</h1>
-<p class="alert alert-error" role="alert">{{error}}</p>
-<p><a href="javascript:history.back()">Go back</a> &middot; <a href="/">Home</a> &middot; <a href="/spots">Study spaces</a></p>
+<section class="card error-page" aria-labelledby="error-title">
+    {{#if status}}<p class="error-code">Error {{status}}</p>{{/if}}
+    <h1 id="error-title">{{#if (eq status 404)}}Page not found{{else}}{{title}}{{/if}}</h1>
+    <p role="alert">{{error}}</p>
+    <div class="detail-actions">
+        <a class="btn" href="/spots">Browse study spaces</a>
+        <a class="btn btn-secondary" href="/">Back to home</a>
+    </div>
+</section>

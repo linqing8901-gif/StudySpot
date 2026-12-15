@@ -32,7 +32,7 @@ const constructorMethod = (app) => {
 
   // 404 for everything else
   app.use('*', (req, res) => {
-    res.status(404).render('error', {title: 'Not found', status: 404, error: 'That page does not exist.'});
+    res.status(404).render('error', {title: 'Not found', status: 404, error: 'That page does not exist. Check the address or browse the directory to find a study space.'});
   });
 };
 
