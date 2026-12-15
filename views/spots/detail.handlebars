@@ -23,10 +23,11 @@
     </div>
   </header>
 
-  {{#if hasNotices}}
+  {{#if (or user hasNotices)}}
     <section id="notices" class="notices" aria-labelledby="notices-heading">
       <h2 id="notices-heading">Temporary notices</h2>
-      <ul class="notice-list">
+      <ul class="notice-list" id="active-notices">
+        {{#unless hasNotices}}<li class="muted" id="no-notices">No active notices.</li>{{/unless}}
         {{#each activeNotices}}
           <li class="notice notice-{{type}}">
             <strong>{{typeLabel}}:</strong> {{text}}
@@ -37,6 +38,29 @@
           </li>
         {{/each}}
       </ul>
+      {{#if user}}
+        <details id="post-notice">
+          <summary>Post a temporary notice</summary>
+          {{> noticeForm inlineNotice=true}}
+        </details>
+        <p id="notice-status" role="status"></p>
+        {{#if expiredNotices}}
+          <details>
+            <summary>Your expired notices ({{expiredNotices.length}})</summary>
+            <ul class="notice-list">
+              {{#each expiredNotices}}
+                <li class="notice expired-notice">
+                  <strong>{{typeLabel}} (expired)</strong> {{text}}
+                  <span class="small">Ended {{formatDateTime endsAt}}</span>
+                  <form action="/notices/{{_id}}/delete" method="POST" class ="inline">
+                    <button type="submit" class="link-btn">Remove</button>
+                  </form>
+                </li>
+              {{/each}}
+            </ul>
+          </details>
+        {{/if}}
+      {{/if}}
     </section>
   {{/if}}
 
@@ -45,7 +69,6 @@
       <h2 id="about-heading">About this space</h2>
       <p>{{spot.description}}</p>
       {{> amenityList spot}}
-      {{#if user}}<p><a href="/spots/{{spot._id}}/notices/new">Post a temporary notice</a> (maintenance, closure, unusual noise)</p>{{/if}}
     </section>
 
     <section aria-labelledby="crowd-heading" class="card">
@@ -136,7 +159,7 @@
           <p class="review-meta"><strong>{{author.displayName}}</strong> <span class="muted small">{{formatDateTime createdAt}}{{#if edited}} (edited {{formatDateTime updatedAt}}){{/if}}</span></p>
           <p class="review-scores small">Overall {{ratings.overall}} &middot; Quiet {{ratings.quietness}} &middot; Seating {{ratings.seating}} &middot; Outlets {{ratings.outlets}}</p>
           <p>{{text}}</p>
-          <p class="small">
+          <div class="small">
             {{#if (eq userId ../viewerId)}}
               <span class="muted"><span class="helpful-count">{{helpfulCount}}</span> found this helpful</span> &middot;
               <a href="/reviews/{{_id}}/edit">Edit</a> &middot;
@@ -150,7 +173,7 @@
               {{#if ../isAdmin}}<form action="/reviews/{{_id}}/delete" method="POST" class="inline" data-confirm="Delete this review?"><button type="submit" class="link-btn">Delete (admin)</button></form> &middot;{{/if}}
               {{#if ../user}}<a href="/report?type=review&amp;id={{_id}}">Report</a>{{/if}}
             {{/if}}
-          </p>
+          </div>
         </li>
       {{/each}}
       {{#unless hasReviews}}<li class="muted" id="no-reviews">No reviews yet.</li>{{/unless}}
@@ -170,48 +193,55 @@
       <p class="muted"><a href="/login">Log in</a> to ask a question.</p>
     {{/if}}
 
+    <p id="comment-status" role="status"></p>
     <ul id="thread-list" class="plain-list thread-list">
       {{#each threads}}
         <li class="card comment" data-comment-id="{{_id}}">
           {{#if isDeleted}}
             <p class="muted"><em>Comment deleted</em></p>
           {{else}}
-            <p class="review-meta"><strong>{{author.displayName}}</strong> <span class="muted small">{{formatDateTime createdAt}}{{#if edited}} (edited){{/if}}</span></p>
-            <p>{{text}}</p>
-            <p class="small">
+            <p class = "review-meta">
+              <strong>{{author.displayName}}</strong>
+              <span class="muted small">{{formatDateTime createdAt}}
+                <span class="edit-time">{{#if edited}}(edited){{/if}}</span>
+              </span>
+            </p>
+            <p class="comment-text">{{text}}</p>
+            <div class="small"></div>
               {{#if (eq userId ../viewerId)}}
-                <a href="/comments/{{_id}}/edit">Edit</a> &middot;
+                <a class="edit-comment" href="/comments/{{_id}}/edit">Edit</a> &middot;
                 <form action="/comments/{{_id}}/delete" method="POST" class="inline" data-confirm="Delete your comment?"><button type="submit" class="link-btn">Delete</button></form>
               {{else}}
                 {{#if ../isAdmin}}<form action="/comments/{{_id}}/delete" method="POST" class="inline" data-confirm="Delete this comment?"><button type="submit" class="link-btn">Delete (admin)</button></form> &middot;{{/if}}
                 {{#if ../user}}<a href="/report?type=comment&amp;id={{_id}}">Report</a>{{/if}}
               {{/if}}
-              {{#if ../user}} &middot; <button type="button" class="link-btn reply-toggle" data-parent-id="{{_id}}">Reply</button>{{/if}}
-            </p>
+              {{#if ../user}} &middot; <button type="button" class="link-btn reply-toggle" aria=expanded="false" aria-controls="reply-form-{{_id}}" data-parent-id="{{_id}}">Reply</button>{{/if}}
+            </div>
           {{/if}}
+          <p class="muted small reply-count">{{replyCount}} {{#if (eq replyCount 1)}}reply{{else}}replies{{/if}}</p>
           <ul class="plain-list replies">
             {{#each replies}}
               <li class="reply" data-comment-id="{{_id}}">
                 {{#if isDeleted}}
                   <p class="muted"><em>Comment deleted</em></p>
                 {{else}}
-                  <p class="review-meta"><strong>{{author.displayName}}</strong> <span class="muted small">{{formatDateTime createdAt}}{{#if edited}} (edited){{/if}}</span></p>
-                  <p>{{text}}</p>
-                  <p class="small">
+                  <p class="review-meta"><strong>{{author.displayName}}</strong> <span class="muted small">{{formatDateTime createdAt}}<span class="edit-time">{{#if edited}} (edited {{formatDateTime updatedAt}}){{/if}}</span></span></p>
+                  <p class="comment-text">{{text}}</p>
+                  <div class="small">
                     {{#if (eq userId ../../viewerId)}}
-                      <a href="/comments/{{_id}}/edit">Edit</a> &middot;
+                      <a class="edit-comment" href="/comments/{{_id}}/edit">Edit</a> &middot;
                       <form action="/comments/{{_id}}/delete" method="POST" class="inline" data-confirm="Delete your reply?"><button type="submit" class="link-btn">Delete</button></form>
                     {{else}}
                       {{#if ../../isAdmin}}<form action="/comments/{{_id}}/delete" method="POST" class="inline" data-confirm="Delete this reply?"><button type="submit" class="link-btn">Delete (admin)</button></form> &middot;{{/if}}
                       {{#if ../../user}}<a href="/report?type=comment&amp;id={{_id}}">Report</a>{{/if}}
                     {{/if}}
-                  </p>
+                  </div>
                 {{/if}}
               </li>
             {{/each}}
           </ul>
           {{#if ../user}}{{#unless isDeleted}}
-            <form class="reply-form hidden" data-spot-id="{{../spot._id}}" data-parent-id="{{_id}}">
+            <form id="reply-form-{{_id}}" class="reply-form hidden" data-spot-id="{{../spot._id}}" data-parent-id="{{_id}}">
               <label for="reply-{{_id}}" class="visually-hidden">Your reply</label>
               <textarea id="reply-{{_id}}" name="text" rows="2" required maxlength="1000" placeholder="Write a reply"></textarea>
               <p class="form-error" role="alert" aria-live="polite"></p>
