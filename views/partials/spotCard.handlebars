@@ -16,4 +16,7 @@
     &nbsp;&middot;&nbsp;
     {{> crowdBadge status=crowdStatus}}
   </p>
+    {{#if @root.user}}
+    <button type="button" class="btn btn-small btn-secondary card-fav-btn" data-spot-id="{{_id}}" aria-pressed="{{#if isFavorite}}true{{else}}false{{/if}}" aria-label="Favorite {{name}}">{{#if isFavorite}}&#9829; Saved{{else}}&#9825; Save{{/if}}</button>
+  {{/if}}
 </article>

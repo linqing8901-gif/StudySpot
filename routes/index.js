@@ -7,13 +7,14 @@ import compareRoutes from './compare.js';
 import apiRoutes from './api.js';
 import extraRoutes from './extras.js';
 import {spotData} from '../data/index.js';
-import {renderError} from './routeHelpers.js';
+import {renderError, markFavorites} from './routeHelpers.js';
 
 const constructorMethod = (app) => {
   // Home page
   app.get('/', async (req, res) => {
     try {
       const recent = await spotData.getRecentlyActiveSpots(6);
+      await markFavorites(req, recent);
       res.render('home', {title: 'StudySpot', recent, hasRecent: recent.length > 0});
     } catch (e) {
       renderError(res, e);

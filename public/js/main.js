@@ -71,6 +71,27 @@
     }
   });
 
+    // ---------- favorite toggle on cards (AJAX) ----------
+  $(document).on('click', '.card-fav-btn', function () {
+    var $btn = $(this).prop('disabled', true);
+    $.ajax({url: '/api/favorites/' + $btn.attr('data-spot-id'), method: 'POST'})
+      .done(function (res) {
+        $btn.attr('aria-pressed', String(res.favorited)).text(res.favorited ? '\u2665 Saved' : '\u2661 Save');
+        if (!res.favorited && $('#favorites-grid').length) {
+          $btn.closest('.spot-card').remove();
+          if(!$('#favorites-grid .spot-card').length){
+            window.location.reload();
+          }
+        }
+      })
+      .fail(function (xhr) {
+        window.alert((xhr.responseJSON && xhr.responseJSON.error) || 'Could not update favorites.');
+      })
+      .always(function () {
+        $btn.prop('disabled', false);
+      });
+  });
+
   // ---------- review form (new + edit): inline validation ----------
   // Each field is checked when the user leaves it, and the message appears right under it.
   var reviewFields = [
@@ -119,5 +140,39 @@
       e.preventDefault();
       $('#review-error').text(err);
     }
+  });
+
+    // ---------- change password (AJAX) ----------
+  $('#password-form').on('submit', function (e) {
+    e.preventDefault();
+    var form = this;
+    var V = window.StudySpotValidate;
+    var $err = $('#password-error').text('');
+    var $ok = $('#password-success').text('');
+    var data = {
+      currentPassword: $('#currentPassword').val(),
+      newPassword: $('#newPassword').val(),
+      confirmPassword: $('#confirmPassword').val()
+    };
+    var err =
+      (!data.currentPassword ? 'Enter your current password' : null) ||
+      V.password(data.newPassword) ||
+      (data.newPassword !== data.confirmPassword ? 'New passwords do not match' : null);
+    if (err){
+      return $err.text(err);
+    }
+
+    var $btn = $(form).find('button').prop('disabled', true);
+    $.ajax({url: '/account/password', method: 'POST', contentType: 'application/json', data: JSON.stringify(data)})
+      .done(function () {
+        form.reset();
+        $ok.text('Password updated.');
+      })
+      .fail(function (xhr) {
+        $err.text((xhr.responseJSON && xhr.responseJSON.error) || 'Could not update your password.');
+      })
+      .always(function () {
+        $btn.prop('disabled', false);
+      });
   });
 })(jQuery);

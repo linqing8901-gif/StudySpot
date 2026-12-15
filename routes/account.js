@@ -1,8 +1,8 @@
 // Account page, favorites, and personal submissions.
 import {Router} from 'express';
 import {userData, spotData, reviewData, commentData, checkInData} from '../data/index.js';
-import {requireAuthentication} from '../middleware.js';
-import {renderError} from './routeHelpers.js';
+import {requireAuthentication, requireAuthenticationJson} from '../middleware.js';
+import {renderError, jsonError, markFavorites} from './routeHelpers.js';
 
 const router = Router();
 
@@ -47,9 +47,23 @@ router.get('/favorites', requireAuthentication, async (req, res) => {
     const ids = await userData.getFavoriteSpotIds(req.session.user._id);
     const spots = ids.length ? await spotData.getSpotsByIds(ids) : [];
     spots.sort((a, b) => a.name.localeCompare(b.name));
+    await markFavorites(req, spots);
     res.render('account/favorites', {title: 'My favorites', spots, hasSpots: spots.length > 0});
   } catch (e) {
     renderError(res, e);
+  }
+});
+
+router.post('/password', requireAuthenticationJson, async (req, res) => {
+  try {
+    const {currentPassword, newPassword, confirmPassword} = req.body;
+    if (newPassword !== confirmPassword) {
+      return res.status(400).json({error: 'New passwords do not match'});
+    }
+    res.json(await userData.changePassword(req.session.user._id, currentPassword, newPassword));
+  } 
+  catch (e) {
+    jsonError(res, e);
   }
 });
 
