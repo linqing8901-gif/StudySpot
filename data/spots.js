@@ -133,6 +133,14 @@ const lastActivity = async (spot) => {
   return latest;
 };
 
+// Every building that has at least one space, for the directory dropdown
+export const getBuildings = async () => {
+  const spotCollection = await studySpots();
+  const names = await spotCollection.distinct('building');
+
+  return names.sort((a, b) => a.localeCompare(b));
+};
+
 // options: {q, studyType, noiseLevel, outlets, wifi, accessible, whiteboard, sort}
 export const searchSpots = async (options = {}) => {
   const query = {};
@@ -144,6 +152,15 @@ export const searchSpots = async (options = {}) => {
     const safe = q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
     query.$or = [{name: {$regex: safe, $options: 'i'}}, {building: {$regex: safe, $options: 'i'}}];
   }
+
+  if (options.building) {
+    if (typeof options.building !== 'string' || options.building.length > 100){
+      throw new ValidationError('Invalid building');
+    }
+    
+    query.building = options.building;
+  }
+
   if (options.studyType) query.studyTypes = checkEnum(options.studyType, STUDY_TYPES, 'Study type');
   if (options.noiseLevel) query.noiseLevel = checkEnum(options.noiseLevel, NOISE_LEVELS, 'Noise level');
   if (options.outlets) {

@@ -7,6 +7,13 @@
     <input id="q" type="text" name="q" value="{{filters.q}}" placeholder="Space or building name">
   </div>
   <div class="filter-row">
+    <label for="building">Building</label>
+    <select id="building" name="building">
+      <option value="">Any</option>
+      {{#each buildingOptions}}<option value="{{this}}" {{selected this ../filters.building}}>{{this}}</option>{{/each}}
+    </select>
+  </div>
+  <div class="filter-row">
     <label for="studyType">Study type</label>
     <select id="studyType" name="studyType">
       <option value="">Any</option>
@@ -41,12 +48,27 @@
   </div>
 </form>
 
+{{#if chips.length}}
+  <ul class="chips plain-list" aria-label="Active filters">
+    {{#each chips}}
+      <li><a class="chip" href="{{href}}" aria-label="Remove filter {{label}}">{{label}} <span aria-hidden="true">&times;</span></a></li>
+    {{/each}}
+  </ul>
+{{/if}}
+
 {{#if hasSpots}}
   <h2 class="visually-hidden">Search results</h2>
-  <p class="muted">{{spots.length}} space{{#if (gt spots.length 1)}}s{{/if}} found</p>
+  <p class="muted">{{total}} space{{#if (gt total 1)}}s{{/if}} found</p>
   <div class="grid">
     {{#each spots}}{{> spotCard this}}{{/each}}
   </div>
+  {{#if (gt totalPages 1)}}
+    <nav class="pagination" aria-label="Result pages">
+      {{#if prevUrl}}<a class="btn btn-secondary" href="{{prevUrl}}">Previous</a>{{/if}}
+      <span>Page {{page}} of {{totalPages}}</span>
+      {{#if nextUrl}}<a class="btn btn-secondary" href="{{nextUrl}}">Next</a>{{/if}}
+    </nav>
+  {{/if}}
 {{else}}
-  <p>No study spaces match your search. {{#if user}}<a href="/spots/new">Know one? Submit it.</a>{{/if}}</p>
+  <p>No study spaces match your search. {{#if user}}<a href="/spots/new">Know one? Submit it!</a>{{/if}}</p>
 {{/if}}
