@@ -32,6 +32,58 @@
       });
   });
 
+    // ---------- automatic crowd status refresh ----------
+  function refreshCrowdStatus() {
+    $.ajax({
+      url: '/api/spots/' + spotId + '/status',
+      method: 'GET',
+      cache: false
+    })
+      .done(function (res) {
+        var $current = $('.crowd-current');
+        var status = res.status;
+
+        var summary = res.summary;
+
+        if (summary) {
+          $('#summary-total').text(summary.total);
+          $('#summary-low').text(summary.low);
+          $('#summary-moderate').text(summary.moderate);
+          $('#summary-busy').text(summary.busy);
+        }
+
+        $('#crowd-refresh-error').text('');
+
+        if (!status) {
+          if ($current.text().trim() !== 'No recent reports') {
+            $current.empty().append(
+              badge('none', 'No recent reports')
+                .attr('data-spot-status', '')
+            );
+          }
+          return;
+        }
+
+        var $updated = $('<span>')
+          .append(badge(status.crowdLevel, status.crowdLevelLabel)
+            .attr('data-spot-status', ''))
+          .append(' ')
+          .append($('<span>').addClass('muted small')
+            .text('reported ' + status.createdAtLabel));
+
+        if ($current.text().trim() !== $updated.text().trim()) {
+          $current.empty().append($updated.contents());
+        }
+      })
+      .fail(function (xhr) {
+        $('#crowd-refresh-error').text(
+          errorMessage(xhr, 'Could not refresh crowd status. Will retry automatically.')
+        );
+      });
+  }
+
+  setInterval(refreshCrowdStatus, 60000);
+
   // ---------- crowd check-in ----------
   $('#checkin-form').on('submit', function (e) {
     e.preventDefault();
@@ -64,6 +116,7 @@
             .append($('<span>').text(c.author.displayName))
         );
         $form.find('input[name="crowdLevel"]').prop('checked', false);
+        refreshCrowdStatus();
       })
       .fail(function (xhr) {
         $err.text(errorMessage(xhr, 'Could not submit your report.'));

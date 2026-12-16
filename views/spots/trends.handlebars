@@ -11,7 +11,12 @@
   <p class="alert alert-info">Not enough reports yet to show busiest and quietest periods. A time slot needs at least three reports.</p>
 {{/if}}
 
-<div class="table-wrap" tabindex="0" role="region" aria-label="Hourly crowd trends">
+<p class="trend-scroll-hint muted small" id="trend-scroll-hint">
+  Scroll horizontally to view all hours.
+</p>
+
+<div class="table-wrap trend-wrap" tabindex="0" role="region"
+  aria-label="Hourly crowd trends" aria-describedby="trend-scroll-hint">
   <table class="trend-table">
     <caption>Reported crowd level by weekday and hour (Low = 1, Moderate = 2, Busy = 3)</caption>
     <thead>

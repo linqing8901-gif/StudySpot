@@ -259,3 +259,37 @@ textarea { resize: vertical; }
 .checkin-form fieldset { margin-bottom: .75rem; }
 .checkin-form .btn { margin: .25rem 0 1rem; }
 .btn { white-space: nowrap; }
+
+/* mobile crowd trends */
+.trend-wrap {
+  max-width: 100%;
+}
+
+.trend-scroll-hint {
+  display: none;
+}
+
+@media (max-width: 600px) {
+  .trend-scroll-hint {
+    display: block;
+  }
+
+  .trend-table th,
+  .trend-table td {
+    min-width: 3.5rem;
+    padding: .6rem .5rem;
+    font-size: .95rem;
+  }
+
+  .trend-table th:first-child {
+    position: sticky;
+    left: 0;
+    z-index: 2;
+    min-width: 6rem;
+    background: #eef1f5;
+  }
+
+  .trend-table .small {
+    font-size: .95rem;
+  }
+}

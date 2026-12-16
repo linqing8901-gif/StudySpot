@@ -3,7 +3,7 @@ import {Router} from 'express';
 import {spotData, checkInData, userData} from '../data/index.js';
 import {requireAuthenticationJson} from '../middleware.js';
 import {jsonError} from './routeHelpers.js';
-import {formatDateTime} from '../helpers.js';
+import {formatDateTime, checkId} from '../helpers.js';
 
 const router = Router();
 
@@ -46,8 +46,16 @@ router.post('/spots/:id/checkins', requireAuthenticationJson, async (req, res) =
 // GET /api/spots/:id/status  -> current crowd status (used to refresh the badge)
 router.get('/spots/:id/status', async (req, res) => {
   try {
-    const status = await checkInData.getCurrentStatus(req.params.id);
-    res.json({status: status ? {...status, createdAtLabel: formatDateTime(status.createdAt)} : null});
+    const spotId = checkId(req.params.id, 'Study space ID');
+    const status = await checkInData.getCurrentStatus(spotId);
+    const summary = await checkInData.getLast24HourSummary(spotId);
+
+    res.json({
+  status: status
+    ? {...status, createdAtLabel: formatDateTime(status.createdAt)}
+    : null,
+  summary
+});
   } catch (e) {
     jsonError(res, e);
   }
