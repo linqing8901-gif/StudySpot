@@ -1,6 +1,6 @@
 // Study spaces: directory, details, submit, edit, delete, trends.
 import {Router} from 'express';
-import {spotData, noticeData} from '../data/index.js';
+import {spotData, noticeData, checkInData} from '../data/index.js';
 import {requireAuthentication} from '../middleware.js';
 import {statusFor, messageFor, renderError, spotFieldsFromBody, spotFormFromFields, markFavorites} from './routeHelpers.js';
 import {STUDY_TYPES, NOISE_LEVELS, OUTLET_OPTIONS, SORT_OPTIONS, NOTICE_TYPES} from '../helpers.js';
@@ -115,12 +115,14 @@ router.get('/:id', async (req, res) => {
   try {
     const viewerId = req.session.user ? req.session.user._id : null;
     const details = await spotData.getSpotDetails(req.params.id, viewerId, req.query.reviewSort);
+    const crowdSummary = await checkInData.getLast24HourSummary(req.params.id);
     const reviewSort = details.reviewSort;
     const isAdmin = !!(req.session.user && req.session.user.role === 'admin');
     const canManage = !!(req.session.user && (details.spot.createdBy === viewerId || isAdmin));
     res.render('spots/detail', {
       title: details.spot.name,
       ...details,
+      crowdSummary,
       canManage,
       hasReviews: details.reviews.length > 0,
       reviewSort,

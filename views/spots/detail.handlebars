@@ -73,7 +73,10 @@
 
     <section aria-labelledby="crowd-heading" class="card">
       <h2 id="crowd-heading">Crowd level right now</h2>
-      <p class="crowd-current">{{> crowdBadge status=crowdStatus}}</p>
+      <p class="crowd-current" role="status" aria-live="polite">
+        {{> crowdBadge status=crowdStatus}}
+      </p>
+      <p id="crowd-refresh-error" class="form-error" role="status"></p>
       <p class="muted small">Reports are submitted by students and expire after two hours. <a href="/spots/{{spot._id}}/trends">See weekly crowd trends</a>.</p>
       {{#if user}}
         <form id="checkin-form" class="checkin-form" data-spot-id="{{spot._id}}">
@@ -87,6 +90,26 @@
           <button type="submit" class="btn btn-small">Submit crowd report</button>
         </form>
       {{/if}}
+      <h3>Last 24 hours</h3>
+      <div id="crowd-summary" aria-live="polite">
+        <p>
+          Total reports: <strong id="summary-total">{{crowdSummary.total}}</strong>
+        </p>
+        <ul class="plain-list">
+          <li>
+            <span class="badge badge-low">Low</span>
+            <span id="summary-low">{{crowdSummary.low}}</span>
+          </li>
+          <li>
+            <span class="badge badge-moderate">Moderate</span>
+            <span id="summary-moderate">{{crowdSummary.moderate}}</span>
+          </li>
+          <li>
+            <span class="badge badge-busy">Busy</span>
+            <span id="summary-busy">{{crowdSummary.busy}}</span>
+          </li>
+        </ul>
+      </div>
       <h3>Recent reports</h3>
       <ul id="checkin-history" class="plain-list">
         {{#each crowdHistory}}

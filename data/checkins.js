@@ -130,6 +130,35 @@ export const deleteCheckInsForSpot = async (spotId) => {
   await checkInCollection.deleteMany({spotId: new ObjectId(spotId)});
 };
 
+// summary of crowd reports from last 24 hours
+export const getLast24HourSummary = async (spotId) => {
+  spotId = checkId(spotId, 'Study space ID');
+  const checkInCollection = await crowdCheckIns();
+
+  const now = new Date();
+  const since = new Date(now.getTime() - 24 * 60 * 60 * 1000);
+
+  const list = await checkInCollection
+    .find({
+      spotId: new ObjectId(spotId),
+      createdAt: {$gte: since, $lte: now}
+    })
+    .toArray();
+
+  const summary = {
+    total: list.length,
+    low: 0,
+    moderate: 0,
+    busy: 0
+  };
+
+  for (const c of list) {
+    summary[c.crowdLevel] += 1;
+  }
+
+  return summary;
+};
+
 // ---------- crowd trends ----------
 // Groups the last 28 days of reports (expired ones included) by New York
 // weekday and hour. Plain JS loops, no aggregation pipeline.
